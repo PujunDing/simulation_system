@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bupt:immersive-sim:v1:point-cloud",
+  "title": "VoBREE 点云媒体清单",
+  "description": "编码组/独立源包及其原始字节位置。修复配额由模型在运行中确定。",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "provenance": {
+      "enum": [
+        "prototype_capture",
+        "offline_render",
+        "synthetic_fixture",
+        "synthetic_trace",
+        "measured_trace"
+      ]
+    },
+    "business": { "const": "vobree_uplink" },
+    "asset_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+    },
+    "codec": { "const": "octree" },
+    "unit_kind": {
+      "enum": [
+        "source_packet",
+        "fec_group"
+      ]
+    },
+    "frames": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/frame" },
+      "minItems": 1
+    },
+    "region_map": { "$ref": "#/$defs/fileRef" },
+    "payload_mode": {
+      "enum": [
+        "encoded_bytes",
+        "trace_only"
+      ],
+      "default": "encoded_bytes"
+    }
+  },
+  "required": [
+    "schema_version",
+    "provenance",
+    "business",
+    "asset_id",
+    "codec",
+    "unit_kind",
+    "frames"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "frame": {
+      "type": "object",
+      "properties": {
+        "source_frame_id": { "$ref": "#/$defs/nonnegativeInt64" },
+        "generated_ns": { "$ref": "#/$defs/nonnegativeInt64" },
+        "release_ns": { "$ref": "#/$defs/nonnegativeInt64" },
+        "hard_deadline_ns": { "$ref": "#/$defs/nonnegativeInt64" },
+        "pack": { "$ref": "#/$defs/fileRef" },
+        "units": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/unit" },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "source_frame_id",
+        "generated_ns",
+        "hard_deadline_ns",
+        "units"
+      ],
+      "additionalProperties": false
+    },
+    "unit": {
+      "type": "object",
+      "properties": {
+        "unit_id": { "$ref": "#/$defs/nonnegativeInt64" },
+        "offset_bytes": { "$ref": "#/$defs/nonnegativeInt64" },
+        "length_bytes": { "$ref": "#/$defs/positiveInt64" },
+        "sha256": { "$ref": "#/$defs/hash" },
+        "cell_xyz": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "integer" },
+            { "type": "integer" },
+            { "type": "integer" }
+          ],
+          "items": false,
+          "minItems": 3
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "source_symbols": { "$ref": "#/$defs/positiveInt64" }
+      },
+      "required": [
+        "unit_id",
+        "length_bytes",
+        "score",
+        "source_symbols"
+      ],
+      "additionalProperties": false
+    },
+    "fileRef": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": { "$ref": "#/$defs/hash" }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "description": "UTF-8 文件定位和其原始字节 SHA-256。路径基准见接口说明。"
+    },
+    "nonnegativeInt64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "positiveInt64": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "unit_kind": { "const": "source_packet" }
+        },
+        "required": [
+          "unit_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "frames": {
+            "items": {
+              "properties": {
+                "units": {
+                  "items": {
+                    "properties": {
+                      "source_symbols": {
+                        "const": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "payload_mode": { "const": "trace_only" }
+        },
+        "required": [
+          "payload_mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "frames": {
+            "items": {
+              "properties": {
+                "units": {
+                  "items": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "offset_bytes"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "sha256"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "pack"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "frames": {
+            "items": {
+              "required": [
+                "pack"
+              ],
+              "properties": {
+                "units": {
+                  "items": {
+                    "required": [
+                      "offset_bytes",
+                      "sha256",
+                      "cell_xyz"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

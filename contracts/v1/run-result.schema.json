@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bupt:immersive-sim:v1:run-result",
+  "title": "单场仿真的终态索引",
+  "description": "终态、输入、模型版本及各归档文件的相对路径和散列。",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "provenance": {
+      "enum": [
+        "simulation",
+        "synthetic_fixture"
+      ]
+    },
+    "run_id": { "$ref": "#/$defs/id" },
+    "business": {
+      "enum": [
+        "vobree_uplink",
+        "webrtc_stereo_downlink"
+      ]
+    },
+    "scenario_id": { "$ref": "#/$defs/id" },
+    "comparison": {
+      "enum": [
+        "A_fifo",
+        "B_marked_fifo",
+        "C_marked_wrr"
+      ]
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "engine": {
+      "type": "object",
+      "properties": {
+        "omnetpp_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inet_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "omnetpp_version",
+        "inet_version",
+        "model_revision"
+      ],
+      "additionalProperties": false
+    },
+    "command": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "description": "进程及各参数分开存放。"
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "failure_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifacts": {
+      "type": "object",
+      "properties": {
+        "scenario_snapshot": { "$ref": "#/$defs/fileRef" },
+        "worker_scenario": { "$ref": "#/$defs/fileRef" },
+        "media_manifest": { "$ref": "#/$defs/fileRef" },
+        "endpoint_config": { "$ref": "#/$defs/fileRef" },
+        "network_queue": { "$ref": "#/$defs/fileRef" },
+        "link_frames": { "$ref": "#/$defs/fileRef" },
+        "wait_trace": { "$ref": "#/$defs/fileRef" },
+        "region_map": { "$ref": "#/$defs/fileRef" },
+        "preview_points": { "$ref": "#/$defs/fileRef" },
+        "stereo_preview": { "$ref": "#/$defs/fileRef" },
+        "stdout": { "$ref": "#/$defs/fileRef" },
+        "stderr": { "$ref": "#/$defs/fileRef" },
+        "events": { "$ref": "#/$defs/fileRef" },
+        "scalars": { "$ref": "#/$defs/fileRef" },
+        "vectors": { "$ref": "#/$defs/fileRef" },
+        "vector_index": { "$ref": "#/$defs/fileRef" },
+        "frames": { "$ref": "#/$defs/fileRef" },
+        "queue_stats": { "$ref": "#/$defs/fileRef" },
+        "summary": { "$ref": "#/$defs/fileRef" }
+      },
+      "required": [
+        "scenario_snapshot",
+        "stdout",
+        "stderr"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "provenance",
+    "run_id",
+    "business",
+    "scenario_id",
+    "comparison",
+    "status",
+    "engine",
+    "command",
+    "exit_code",
+    "artifacts"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "completed" }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "exit_code": {
+            "const": 0
+          },
+          "artifacts": {
+            "required": [
+              "events",
+              "scalars",
+              "vectors",
+              "vector_index",
+              "frames",
+              "queue_stats",
+              "summary"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "failure_reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "failed",
+              "cancelled"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "failure_reason"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "fileRef": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": { "$ref": "#/$defs/hash" }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "description": "UTF-8 文件定位和其原始字节 SHA-256。路径基准见接口说明。"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

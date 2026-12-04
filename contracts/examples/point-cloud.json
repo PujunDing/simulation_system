@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "provenance": "synthetic_fixture",
+  "business": "vobree_uplink",
+  "asset_id": "example-cloud",
+  "codec": "octree",
+  "unit_kind": "fec_group",
+  "frames": [
+    {
+      "source_frame_id": 0,
+      "generated_ns": 0,
+      "release_ns": 1000,
+      "hard_deadline_ns": 50000000,
+      "pack": {
+        "path": "contracts/examples/fixture-bytes/inert.bin",
+        "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108"
+      },
+      "units": [
+        {
+          "unit_id": 0,
+          "offset_bytes": 0,
+          "length_bytes": 16,
+          "sha256": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+          "cell_xyz": [
+            0,
+            0,
+            0
+          ],
+          "score": 0.75,
+          "source_symbols": 2
+        }
+      ]
+    }
+  ]
+}

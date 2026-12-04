@@ -1,0 +1,750 @@
+{
+  "schema_version": "1.0",
+  "provenance": "measured_trace",
+  "payload_mode": "encoded_bytes",
+  "business": "webrtc_stereo_downlink",
+  "asset_id": "bbb-sunflower-sbs4k-h264",
+  "codec": "h264",
+  "media": {
+    "path": "media/sunflower-sbs/h264.mp4",
+    "sha256": "4389237839d6a329a5ad9e32d5cc52b58cc6a2e9453e8b9f5782e11485e00c8c"
+  },
+  "layout": "side_by_side",
+  "track_count": 1,
+  "eye_order": "left_right",
+  "encoded_width_px": 3840,
+  "encoded_height_px": 2160,
+  "eye_rects": {
+    "left": {
+      "x_px": 0,
+      "y_px": 0,
+      "width_px": 1920,
+      "height_px": 2160
+    },
+    "right": {
+      "x_px": 1920,
+      "y_px": 0,
+      "width_px": 1920,
+      "height_px": 2160
+    }
+  },
+  "display_refresh_hz": 90,
+  "time_base": {
+    "num": 1,
+    "den": 90000
+  },
+  "frames": [
+    {
+      "source_frame_id": 0,
+      "generated_ns": 0,
+      "hard_deadline_ns": 140000000,
+      "pts": 0,
+      "dts": 0,
+      "encoded_bytes": 87344,
+      "random_access": true,
+      "reference_ids": []
+    },
+    {
+      "source_frame_id": 1,
+      "generated_ns": 33333333,
+      "hard_deadline_ns": 173333333,
+      "pts": 3000,
+      "dts": 3000,
+      "encoded_bytes": 37628,
+      "random_access": false,
+      "reference_ids": [
+        0
+      ]
+    },
+    {
+      "source_frame_id": 2,
+      "generated_ns": 66666667,
+      "hard_deadline_ns": 206666667,
+      "pts": 6000,
+      "dts": 6000,
+      "encoded_bytes": 36292,
+      "random_access": false,
+      "reference_ids": [
+        1
+      ]
+    },
+    {
+      "source_frame_id": 3,
+      "generated_ns": 100000000,
+      "hard_deadline_ns": 240000000,
+      "pts": 9000,
+      "dts": 9000,
+      "encoded_bytes": 32771,
+      "random_access": false,
+      "reference_ids": [
+        2
+      ]
+    },
+    {
+      "source_frame_id": 4,
+      "generated_ns": 133333333,
+      "hard_deadline_ns": 273333333,
+      "pts": 12000,
+      "dts": 12000,
+      "encoded_bytes": 46521,
+      "random_access": false,
+      "reference_ids": [
+        3
+      ]
+    },
+    {
+      "source_frame_id": 5,
+      "generated_ns": 166666667,
+      "hard_deadline_ns": 306666667,
+      "pts": 15000,
+      "dts": 15000,
+      "encoded_bytes": 39834,
+      "random_access": false,
+      "reference_ids": [
+        4
+      ]
+    },
+    {
+      "source_frame_id": 6,
+      "generated_ns": 200000000,
+      "hard_deadline_ns": 340000000,
+      "pts": 18000,
+      "dts": 18000,
+      "encoded_bytes": 30915,
+      "random_access": false,
+      "reference_ids": [
+        5
+      ]
+    },
+    {
+      "source_frame_id": 7,
+      "generated_ns": 233333333,
+      "hard_deadline_ns": 373333333,
+      "pts": 21000,
+      "dts": 21000,
+      "encoded_bytes": 34545,
+      "random_access": false,
+      "reference_ids": [
+        6
+      ]
+    },
+    {
+      "source_frame_id": 8,
+      "generated_ns": 266666667,
+      "hard_deadline_ns": 406666667,
+      "pts": 24000,
+      "dts": 24000,
+      "encoded_bytes": 29394,
+      "random_access": false,
+      "reference_ids": [
+        7
+      ]
+    },
+    {
+      "source_frame_id": 9,
+      "generated_ns": 300000000,
+      "hard_deadline_ns": 440000000,
+      "pts": 27000,
+      "dts": 27000,
+      "encoded_bytes": 41412,
+      "random_access": false,
+      "reference_ids": [
+        8
+      ]
+    },
+    {
+      "source_frame_id": 10,
+      "generated_ns": 333333333,
+      "hard_deadline_ns": 473333333,
+      "pts": 30000,
+      "dts": 30000,
+      "encoded_bytes": 34013,
+      "random_access": false,
+      "reference_ids": [
+        9
+      ]
+    },
+    {
+      "source_frame_id": 11,
+      "generated_ns": 366666667,
+      "hard_deadline_ns": 506666667,
+      "pts": 33000,
+      "dts": 33000,
+      "encoded_bytes": 31618,
+      "random_access": false,
+      "reference_ids": [
+        10
+      ]
+    },
+    {
+      "source_frame_id": 12,
+      "generated_ns": 400000000,
+      "hard_deadline_ns": 540000000,
+      "pts": 36000,
+      "dts": 36000,
+      "encoded_bytes": 34119,
+      "random_access": false,
+      "reference_ids": [
+        11
+      ]
+    },
+    {
+      "source_frame_id": 13,
+      "generated_ns": 433333333,
+      "hard_deadline_ns": 573333333,
+      "pts": 39000,
+      "dts": 39000,
+      "encoded_bytes": 33690,
+      "random_access": false,
+      "reference_ids": [
+        12
+      ]
+    },
+    {
+      "source_frame_id": 14,
+      "generated_ns": 466666667,
+      "hard_deadline_ns": 606666667,
+      "pts": 42000,
+      "dts": 42000,
+      "encoded_bytes": 40593,
+      "random_access": false,
+      "reference_ids": [
+        13
+      ]
+    },
+    {
+      "source_frame_id": 15,
+      "generated_ns": 500000000,
+      "hard_deadline_ns": 640000000,
+      "pts": 45000,
+      "dts": 45000,
+      "encoded_bytes": 109215,
+      "random_access": true,
+      "reference_ids": []
+    },
+    {
+      "source_frame_id": 16,
+      "generated_ns": 533333333,
+      "hard_deadline_ns": 673333333,
+      "pts": 48000,
+      "dts": 48000,
+      "encoded_bytes": 30916,
+      "random_access": false,
+      "reference_ids": [
+        15
+      ]
+    },
+    {
+      "source_frame_id": 17,
+      "generated_ns": 566666667,
+      "hard_deadline_ns": 706666667,
+      "pts": 51000,
+      "dts": 51000,
+      "encoded_bytes": 30889,
+      "random_access": false,
+      "reference_ids": [
+        16
+      ]
+    },
+    {
+      "source_frame_id": 18,
+      "generated_ns": 600000000,
+      "hard_deadline_ns": 740000000,
+      "pts": 54000,
+      "dts": 54000,
+      "encoded_bytes": 29323,
+      "random_access": false,
+      "reference_ids": [
+        17
+      ]
+    },
+    {
+      "source_frame_id": 19,
+      "generated_ns": 633333333,
+      "hard_deadline_ns": 773333333,
+      "pts": 57000,
+      "dts": 57000,
+      "encoded_bytes": 30071,
+      "random_access": false,
+      "reference_ids": [
+        18
+      ]
+    },
+    {
+      "source_frame_id": 20,
+      "generated_ns": 666666667,
+      "hard_deadline_ns": 806666667,
+      "pts": 60000,
+      "dts": 60000,
+      "encoded_bytes": 30504,
+      "random_access": false,
+      "reference_ids": [
+        19
+      ]
+    },
+    {
+      "source_frame_id": 21,
+      "generated_ns": 700000000,
+      "hard_deadline_ns": 840000000,
+      "pts": 63000,
+      "dts": 63000,
+      "encoded_bytes": 42530,
+      "random_access": false,
+      "reference_ids": [
+        20
+      ]
+    },
+    {
+      "source_frame_id": 22,
+      "generated_ns": 733333333,
+      "hard_deadline_ns": 873333333,
+      "pts": 66000,
+      "dts": 66000,
+      "encoded_bytes": 37702,
+      "random_access": false,
+      "reference_ids": [
+        21
+      ]
+    },
+    {
+      "source_frame_id": 23,
+      "generated_ns": 766666667,
+      "hard_deadline_ns": 906666667,
+      "pts": 69000,
+      "dts": 69000,
+      "encoded_bytes": 31463,
+      "random_access": false,
+      "reference_ids": [
+        22
+      ]
+    },
+    {
+      "source_frame_id": 24,
+      "generated_ns": 800000000,
+      "hard_deadline_ns": 940000000,
+      "pts": 72000,
+      "dts": 72000,
+      "encoded_bytes": 29347,
+      "random_access": false,
+      "reference_ids": [
+        23
+      ]
+    },
+    {
+      "source_frame_id": 25,
+      "generated_ns": 833333333,
+      "hard_deadline_ns": 973333333,
+      "pts": 75000,
+      "dts": 75000,
+      "encoded_bytes": 24244,
+      "random_access": false,
+      "reference_ids": [
+        24
+      ]
+    },
+    {
+      "source_frame_id": 26,
+      "generated_ns": 866666667,
+      "hard_deadline_ns": 1006666667,
+      "pts": 78000,
+      "dts": 78000,
+      "encoded_bytes": 33245,
+      "random_access": false,
+      "reference_ids": [
+        25
+      ]
+    },
+    {
+      "source_frame_id": 27,
+      "generated_ns": 900000000,
+      "hard_deadline_ns": 1040000000,
+      "pts": 81000,
+      "dts": 81000,
+      "encoded_bytes": 25018,
+      "random_access": false,
+      "reference_ids": [
+        26
+      ]
+    },
+    {
+      "source_frame_id": 28,
+      "generated_ns": 933333333,
+      "hard_deadline_ns": 1073333333,
+      "pts": 84000,
+      "dts": 84000,
+      "encoded_bytes": 20094,
+      "random_access": false,
+      "reference_ids": [
+        27
+      ]
+    },
+    {
+      "source_frame_id": 29,
+      "generated_ns": 966666667,
+      "hard_deadline_ns": 1106666667,
+      "pts": 87000,
+      "dts": 87000,
+      "encoded_bytes": 28361,
+      "random_access": false,
+      "reference_ids": [
+        28
+      ]
+    },
+    {
+      "source_frame_id": 30,
+      "generated_ns": 1000000000,
+      "hard_deadline_ns": 1140000000,
+      "pts": 90000,
+      "dts": 90000,
+      "encoded_bytes": 106051,
+      "random_access": true,
+      "reference_ids": []
+    },
+    {
+      "source_frame_id": 31,
+      "generated_ns": 1033333333,
+      "hard_deadline_ns": 1173333333,
+      "pts": 93000,
+      "dts": 93000,
+      "encoded_bytes": 21472,
+      "random_access": false,
+      "reference_ids": [
+        30
+      ]
+    },
+    {
+      "source_frame_id": 32,
+      "generated_ns": 1066666667,
+      "hard_deadline_ns": 1206666667,
+      "pts": 96000,
+      "dts": 96000,
+      "encoded_bytes": 30027,
+      "random_access": false,
+      "reference_ids": [
+        31
+      ]
+    },
+    {
+      "source_frame_id": 33,
+      "generated_ns": 1100000000,
+      "hard_deadline_ns": 1240000000,
+      "pts": 99000,
+      "dts": 99000,
+      "encoded_bytes": 24206,
+      "random_access": false,
+      "reference_ids": [
+        32
+      ]
+    },
+    {
+      "source_frame_id": 34,
+      "generated_ns": 1133333333,
+      "hard_deadline_ns": 1273333333,
+      "pts": 102000,
+      "dts": 102000,
+      "encoded_bytes": 33861,
+      "random_access": false,
+      "reference_ids": [
+        33
+      ]
+    },
+    {
+      "source_frame_id": 35,
+      "generated_ns": 1166666667,
+      "hard_deadline_ns": 1306666667,
+      "pts": 105000,
+      "dts": 105000,
+      "encoded_bytes": 29733,
+      "random_access": false,
+      "reference_ids": [
+        34
+      ]
+    },
+    {
+      "source_frame_id": 36,
+      "generated_ns": 1200000000,
+      "hard_deadline_ns": 1340000000,
+      "pts": 108000,
+      "dts": 108000,
+      "encoded_bytes": 22188,
+      "random_access": false,
+      "reference_ids": [
+        35
+      ]
+    },
+    {
+      "source_frame_id": 37,
+      "generated_ns": 1233333333,
+      "hard_deadline_ns": 1373333333,
+      "pts": 111000,
+      "dts": 111000,
+      "encoded_bytes": 26934,
+      "random_access": false,
+      "reference_ids": [
+        36
+      ]
+    },
+    {
+      "source_frame_id": 38,
+      "generated_ns": 1266666667,
+      "hard_deadline_ns": 1406666667,
+      "pts": 114000,
+      "dts": 114000,
+      "encoded_bytes": 20775,
+      "random_access": false,
+      "reference_ids": [
+        37
+      ]
+    },
+    {
+      "source_frame_id": 39,
+      "generated_ns": 1300000000,
+      "hard_deadline_ns": 1440000000,
+      "pts": 117000,
+      "dts": 117000,
+      "encoded_bytes": 23338,
+      "random_access": false,
+      "reference_ids": [
+        38
+      ]
+    },
+    {
+      "source_frame_id": 40,
+      "generated_ns": 1333333333,
+      "hard_deadline_ns": 1473333333,
+      "pts": 120000,
+      "dts": 120000,
+      "encoded_bytes": 24463,
+      "random_access": false,
+      "reference_ids": [
+        39
+      ]
+    },
+    {
+      "source_frame_id": 41,
+      "generated_ns": 1366666667,
+      "hard_deadline_ns": 1506666667,
+      "pts": 123000,
+      "dts": 123000,
+      "encoded_bytes": 18865,
+      "random_access": false,
+      "reference_ids": [
+        40
+      ]
+    },
+    {
+      "source_frame_id": 42,
+      "generated_ns": 1400000000,
+      "hard_deadline_ns": 1540000000,
+      "pts": 126000,
+      "dts": 126000,
+      "encoded_bytes": 21826,
+      "random_access": false,
+      "reference_ids": [
+        41
+      ]
+    },
+    {
+      "source_frame_id": 43,
+      "generated_ns": 1433333333,
+      "hard_deadline_ns": 1573333333,
+      "pts": 129000,
+      "dts": 129000,
+      "encoded_bytes": 24440,
+      "random_access": false,
+      "reference_ids": [
+        42
+      ]
+    },
+    {
+      "source_frame_id": 44,
+      "generated_ns": 1466666667,
+      "hard_deadline_ns": 1606666667,
+      "pts": 132000,
+      "dts": 132000,
+      "encoded_bytes": 22004,
+      "random_access": false,
+      "reference_ids": [
+        43
+      ]
+    },
+    {
+      "source_frame_id": 45,
+      "generated_ns": 1500000000,
+      "hard_deadline_ns": 1640000000,
+      "pts": 135000,
+      "dts": 135000,
+      "encoded_bytes": 112558,
+      "random_access": true,
+      "reference_ids": []
+    },
+    {
+      "source_frame_id": 46,
+      "generated_ns": 1533333333,
+      "hard_deadline_ns": 1673333333,
+      "pts": 138000,
+      "dts": 138000,
+      "encoded_bytes": 24850,
+      "random_access": false,
+      "reference_ids": [
+        45
+      ]
+    },
+    {
+      "source_frame_id": 47,
+      "generated_ns": 1566666667,
+      "hard_deadline_ns": 1706666667,
+      "pts": 141000,
+      "dts": 141000,
+      "encoded_bytes": 20880,
+      "random_access": false,
+      "reference_ids": [
+        46
+      ]
+    },
+    {
+      "source_frame_id": 48,
+      "generated_ns": 1600000000,
+      "hard_deadline_ns": 1740000000,
+      "pts": 144000,
+      "dts": 144000,
+      "encoded_bytes": 24558,
+      "random_access": false,
+      "reference_ids": [
+        47
+      ]
+    },
+    {
+      "source_frame_id": 49,
+      "generated_ns": 1633333333,
+      "hard_deadline_ns": 1773333333,
+      "pts": 147000,
+      "dts": 147000,
+      "encoded_bytes": 26748,
+      "random_access": false,
+      "reference_ids": [
+        48
+      ]
+    },
+    {
+      "source_frame_id": 50,
+      "generated_ns": 1666666667,
+      "hard_deadline_ns": 1806666667,
+      "pts": 150000,
+      "dts": 150000,
+      "encoded_bytes": 30783,
+      "random_access": false,
+      "reference_ids": [
+        49
+      ]
+    },
+    {
+      "source_frame_id": 51,
+      "generated_ns": 1700000000,
+      "hard_deadline_ns": 1840000000,
+      "pts": 153000,
+      "dts": 153000,
+      "encoded_bytes": 22508,
+      "random_access": false,
+      "reference_ids": [
+        50
+      ]
+    },
+    {
+      "source_frame_id": 52,
+      "generated_ns": 1733333333,
+      "hard_deadline_ns": 1873333333,
+      "pts": 156000,
+      "dts": 156000,
+      "encoded_bytes": 20744,
+      "random_access": false,
+      "reference_ids": [
+        51
+      ]
+    },
+    {
+      "source_frame_id": 53,
+      "generated_ns": 1766666667,
+      "hard_deadline_ns": 1906666667,
+      "pts": 159000,
+      "dts": 159000,
+      "encoded_bytes": 27134,
+      "random_access": false,
+      "reference_ids": [
+        52
+      ]
+    },
+    {
+      "source_frame_id": 54,
+      "generated_ns": 1800000000,
+      "hard_deadline_ns": 1940000000,
+      "pts": 162000,
+      "dts": 162000,
+      "encoded_bytes": 28194,
+      "random_access": false,
+      "reference_ids": [
+        53
+      ]
+    },
+    {
+      "source_frame_id": 55,
+      "generated_ns": 1833333333,
+      "hard_deadline_ns": 1973333333,
+      "pts": 165000,
+      "dts": 165000,
+      "encoded_bytes": 25954,
+      "random_access": false,
+      "reference_ids": [
+        54
+      ]
+    },
+    {
+      "source_frame_id": 56,
+      "generated_ns": 1866666667,
+      "hard_deadline_ns": 2006666667,
+      "pts": 168000,
+      "dts": 168000,
+      "encoded_bytes": 26201,
+      "random_access": false,
+      "reference_ids": [
+        55
+      ]
+    },
+    {
+      "source_frame_id": 57,
+      "generated_ns": 1900000000,
+      "hard_deadline_ns": 2040000000,
+      "pts": 171000,
+      "dts": 171000,
+      "encoded_bytes": 23060,
+      "random_access": false,
+      "reference_ids": [
+        56
+      ]
+    },
+    {
+      "source_frame_id": 58,
+      "generated_ns": 1933333333,
+      "hard_deadline_ns": 2073333333,
+      "pts": 174000,
+      "dts": 174000,
+      "encoded_bytes": 21179,
+      "random_access": false,
+      "reference_ids": [
+        57
+      ]
+    },
+    {
+      "source_frame_id": 59,
+      "generated_ns": 1966666667,
+      "hard_deadline_ns": 2106666667,
+      "pts": 177000,
+      "dts": 177000,
+      "encoded_bytes": 19397,
+      "random_access": false,
+      "reference_ids": [
+        58
+      ]
+    }
+  ]
+}

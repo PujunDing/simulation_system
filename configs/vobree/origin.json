@@ -1,0 +1,27 @@
+{
+  "replay": {
+    "path": "D:/paper/VoBREE/端到端总实验_共享上行/TCP时延排查/三方案端到端/六工况完整度/高负载重测_1.75MB/vo_replay.py",
+    "sha256": "19a7a57843736142ea921ed9598aad7fecf1e192baac309a2a9d3a46f3e83c08"
+  },
+  "native_sender": {
+    "path": "D:/paper/VoBREE/端到端总实验_共享上行/TCP时延排查/三方案端到端/六工况完整度/VoBREE/engine/vo_measured.cpp",
+    "sha256": "01cac69b4d8960e8ff7e866a1c9c52399b503cde84561bd3de7da891da839cd6"
+  },
+  "native_policy": {
+    "path": "D:/paper/VoBREE/端到端总实验_共享上行/TCP时延排查/三方案端到端/六工况完整度/VoBREE/engine/fec_policy.h",
+    "sha256": "c441da0f9281f5f01155458b2d3230baa864b7c9dc9b53304309a1d88d6560d8"
+  },
+  "block_index": {
+    "path": "D:/paper/VoBREE/端到端总实验_共享上行/TCP时延排查/三方案端到端/六工况完整度/高负载重测_1.75MB/codec/blocks.csv",
+    "sha256": "3cbb38fdb728886f2bdf82b78f4efc3ee79fe185a970f594fd2e61a8612d0a27"
+  },
+  "release_table": {
+    "path": "D:/paper/VoBREE/端到端总实验_共享上行/TCP时延排查/三方案端到端/六工况完整度/高负载重测_1.75MB/vobree/inputs/62101/capture.csv",
+    "sha256": "f5037a130c48d0018717b2124da3e43c4b9a0b01fc26b7e9de37468f781d12b9"
+  },
+  "quota_reference": {
+    "path": "D:/paper/VoBREE/端到端总实验_共享上行/TCP时延排查/三方案端到端/六工况完整度/高负载重测_1.75MB/vobree/inputs/62101/quota_table.bin",
+    "sha256": "18ef860e59e95fea44011c617e342de9f9209b4ab4bf6841b0ed2a59c67f7c56"
+  },
+  "short_slice": "First four rows, seed 62101, source frames 1051..1054. Local quota oracle is the first 7*sum(group counts) bytes of quota_reference."
+}

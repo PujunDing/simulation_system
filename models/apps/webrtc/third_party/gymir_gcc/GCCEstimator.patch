@@ -1,0 +1,36 @@
+diff --git a/third_party/gymir_gcc/GCCEstimator.upstream.h b/third_party/gymir_gcc/GCCEstimator.h
+index bb83d5c..a993568 100644
+--- a/third_party/gymir_gcc/GCCEstimator.upstream.h
++++ b/third_party/gymir_gcc/GCCEstimator.h
+@@ -14,6 +14,12 @@
+ #include <iostream>
+ #include <numeric>
+ #include <vector>
++#include <string>
++
++#ifndef HOLO_BASELINE_GYMIR_GCC_ESTIMATOR_H
++#define HOLO_BASELINE_GYMIR_GCC_ESTIMATOR_H
++
++namespace holo_baseline { namespace gymir_gcc {
+ 
+ constexpr int kMinNumDeltas = 60;
+ constexpr double thresholdGain = 4.0;
+@@ -252,7 +258,7 @@ public:
+         if ((maxSequenceNumber - minSequenceNumber) == 0) {
+             return -1.0;
+         }
+-        double rxRate = static_cast<double>(validPkts) / (maxSequenceNumber - minSequenceNumber);
++        double rxRate = static_cast<double>(validPkts) / (static_cast<double>(maxSequenceNumber) - minSequenceNumber + 1.0);
+         double lossRate = 1 - rxRate;
+         return lossRate;
+     }
+@@ -509,4 +515,7 @@ public:
+         double multiplicativeChangeBps = (nowMs - lastMs) * 1e6 * eta;
+         return multiplicativeChangeBps;
+     }
+-};
+\ No newline at end of file
++};
++} } // namespace holo_baseline::gymir_gcc
++
++#endif // HOLO_BASELINE_GYMIR_GCC_ESTIMATOR_H

@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bupt:immersive-sim:v1:queue-stats",
+  "title": "瓶颈队列分业务统计",
+  "description": "每个有向出口、队列、流量类别与统计窗各一条 NDJSON。",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "provenance": {
+      "enum": [
+        "simulation",
+        "synthetic_fixture"
+      ]
+    },
+    "run_id": { "$ref": "#/$defs/id" },
+    "business": {
+      "enum": [
+        "vobree_uplink",
+        "webrtc_stereo_downlink"
+      ]
+    },
+    "window": { "$ref": "#/$defs/window" },
+    "direction": {
+      "enum": [
+        "uplink",
+        "downlink"
+      ]
+    },
+    "node": { "$ref": "#/$defs/id" },
+    "interface": { "$ref": "#/$defs/id" },
+    "queue_class": {
+      "enum": [
+        "fifo",
+        "high",
+        "ordinary"
+      ]
+    },
+    "traffic": {
+      "enum": [
+        "high_media",
+        "ordinary_media",
+        "feedback",
+        "pose",
+        "background"
+      ]
+    },
+    "offered_wire_bytes": { "$ref": "#/$defs/count" },
+    "admitted_wire_bytes": { "$ref": "#/$defs/count" },
+    "admission_drop_wire_bytes": { "$ref": "#/$defs/count" },
+    "dequeued_wire_bytes": { "$ref": "#/$defs/count" },
+    "start_occupancy_wire_bytes": { "$ref": "#/$defs/count" },
+    "end_occupancy_wire_bytes": { "$ref": "#/$defs/count" },
+    "mean_wait_ms": { "$ref": "#/$defs/measure" }
+  },
+  "required": [
+    "schema_version",
+    "provenance",
+    "run_id",
+    "business",
+    "window",
+    "direction",
+    "node",
+    "interface",
+    "queue_class",
+    "traffic",
+    "offered_wire_bytes",
+    "admitted_wire_bytes",
+    "admission_drop_wire_bytes",
+    "dequeued_wire_bytes",
+    "start_occupancy_wire_bytes",
+    "end_occupancy_wire_bytes",
+    "mean_wait_ms"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "positive": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    },
+    "measure": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            { "type": "null" }
+          ]
+        },
+        "sample_count": { "$ref": "#/$defs/count" }
+      },
+      "required": [
+        "value",
+        "sample_count"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "sample_count": {
+                "const": 0
+              }
+            },
+            "required": [
+              "sample_count"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sample_count": {
+                "minimum": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "window": {
+      "type": "object",
+      "properties": {
+        "start_ns": { "$ref": "#/$defs/count" },
+        "end_ns": { "$ref": "#/$defs/positive" }
+      },
+      "required": [
+        "start_ns",
+        "end_ns"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

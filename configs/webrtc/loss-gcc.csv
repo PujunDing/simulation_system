@@ -1,0 +1,4 @@
+direction,packet_id,action
+downlink,high_media-2,drop
+downlink,high_media-3,drop
+downlink,high_media-18,drop

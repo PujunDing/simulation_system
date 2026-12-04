@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bupt:immersive-sim:v1:stereo-video",
+  "title": "WebRTC 左右拼接视频清单",
+  "description": "每条帧记录承载两个同步眼视图的单个编码访问单元。",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "provenance": {
+      "enum": [
+        "prototype_capture",
+        "offline_render",
+        "synthetic_fixture",
+        "synthetic_trace",
+        "measured_trace"
+      ]
+    },
+    "business": { "const": "webrtc_stereo_downlink" },
+    "asset_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+    },
+    "codec": {
+      "enum": [
+        "h264",
+        "h265"
+      ]
+    },
+    "media": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "description": "UTF-8 文件定位和其原始字节 SHA-256。路径基准见接口说明。"
+    },
+    "layout": { "const": "side_by_side" },
+    "track_count": {
+      "const": 1
+    },
+    "eye_order": {
+      "enum": [
+        "left_right",
+        "right_left"
+      ]
+    },
+    "encoded_width_px": { "$ref": "#/$defs/positiveInt64" },
+    "encoded_height_px": { "$ref": "#/$defs/positiveInt64" },
+    "eye_rects": {
+      "type": "object",
+      "properties": {
+        "left": { "$ref": "#/$defs/eyeRect" },
+        "right": { "$ref": "#/$defs/eyeRect" }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "additionalProperties": false
+    },
+    "render_sizes": { "$ref": "#/$defs/eyeSizes" },
+    "panel_sizes": { "$ref": "#/$defs/eyeSizes" },
+    "display_refresh_hz": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "time_base": {
+      "type": "object",
+      "properties": {
+        "num": { "$ref": "#/$defs/positiveInt64" },
+        "den": { "$ref": "#/$defs/positiveInt64" }
+      },
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false
+    },
+    "frames": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/au" },
+      "minItems": 1
+    },
+    "payload_mode": {
+      "enum": [
+        "encoded_bytes",
+        "trace_only"
+      ],
+      "default": "encoded_bytes"
+    }
+  },
+  "required": [
+    "schema_version",
+    "provenance",
+    "business",
+    "asset_id",
+    "codec",
+    "layout",
+    "track_count",
+    "eye_order",
+    "encoded_width_px",
+    "encoded_height_px",
+    "eye_rects",
+    "time_base",
+    "frames"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "au": {
+      "type": "object",
+      "properties": {
+        "source_frame_id": { "$ref": "#/$defs/nonnegativeInt64" },
+        "generated_ns": { "$ref": "#/$defs/nonnegativeInt64" },
+        "release_ns": { "$ref": "#/$defs/nonnegativeInt64" },
+        "hard_deadline_ns": { "$ref": "#/$defs/nonnegativeInt64" },
+        "pts": { "type": "integer" },
+        "dts": { "type": "integer" },
+        "encoded_bytes": { "$ref": "#/$defs/positiveInt64" },
+        "random_access": { "type": "boolean" },
+        "reference_ids": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "array",
+              "items": { "$ref": "#/$defs/nonnegativeInt64" },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "pose_id": { "$ref": "#/$defs/nonnegativeInt64" }
+      },
+      "required": [
+        "source_frame_id",
+        "generated_ns",
+        "hard_deadline_ns",
+        "pts",
+        "dts",
+        "encoded_bytes",
+        "random_access",
+        "reference_ids"
+      ],
+      "additionalProperties": false
+    },
+    "eyeSizes": {
+      "type": "object",
+      "properties": {
+        "left": { "$ref": "#/$defs/pixelSize" },
+        "right": { "$ref": "#/$defs/pixelSize" }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "additionalProperties": false
+    },
+    "pixelSize": {
+      "type": "object",
+      "properties": {
+        "width_px": { "$ref": "#/$defs/positiveInt64" },
+        "height_px": { "$ref": "#/$defs/positiveInt64" }
+      },
+      "required": [
+        "width_px",
+        "height_px"
+      ],
+      "additionalProperties": false
+    },
+    "eyeRect": {
+      "type": "object",
+      "properties": {
+        "x_px": { "$ref": "#/$defs/nonnegativeInt64" },
+        "y_px": { "$ref": "#/$defs/nonnegativeInt64" },
+        "width_px": { "$ref": "#/$defs/positiveInt64" },
+        "height_px": { "$ref": "#/$defs/positiveInt64" }
+      },
+      "required": [
+        "x_px",
+        "y_px",
+        "width_px",
+        "height_px"
+      ],
+      "additionalProperties": false
+    },
+    "nonnegativeInt64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "positiveInt64": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "payload_mode": { "const": "trace_only" }
+        },
+        "required": [
+          "payload_mode"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "media"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "media"
+        ]
+      }
+    }
+  ]
+}

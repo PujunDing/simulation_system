@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "provenance": "synthetic_trace",
+  "business": "webrtc_stereo_downlink",
+  "asset_id": "synthetic-4k-sbs-h265",
+  "codec": "h265",
+  "layout": "side_by_side",
+  "track_count": 1,
+  "eye_order": "left_right",
+  "encoded_width_px": 3840,
+  "encoded_height_px": 2160,
+  "eye_rects": {
+    "left": {
+      "x_px": 0,
+      "y_px": 0,
+      "width_px": 1920,
+      "height_px": 2160
+    },
+    "right": {
+      "x_px": 1920,
+      "y_px": 0,
+      "width_px": 1920,
+      "height_px": 2160
+    }
+  },
+  "time_base": {
+    "num": 1,
+    "den": 90000
+  },
+  "frames": [
+    {
+      "source_frame_id": 0,
+      "generated_ns": 0,
+      "hard_deadline_ns": 32000000,
+      "pts": 0,
+      "dts": 0,
+      "encoded_bytes": 12200,
+      "random_access": true,
+      "reference_ids": []
+    },
+    {
+      "source_frame_id": 1,
+      "generated_ns": 33333333,
+      "hard_deadline_ns": 99333333,
+      "pts": 3000,
+      "dts": 3000,
+      "encoded_bytes": 5300,
+      "random_access": false,
+      "reference_ids": [
+        0
+      ]
+    },
+    {
+      "source_frame_id": 2,
+      "generated_ns": 66666666,
+      "hard_deadline_ns": 132666666,
+      "pts": 6000,
+      "dts": 6000,
+      "encoded_bytes": 12100,
+      "random_access": true,
+      "reference_ids": []
+    },
+    {
+      "source_frame_id": 3,
+      "generated_ns": 99999999,
+      "hard_deadline_ns": 165999999,
+      "pts": 9000,
+      "dts": 9000,
+      "encoded_bytes": 5900,
+      "random_access": false,
+      "reference_ids": [
+        2
+      ]
+    }
+  ],
+  "payload_mode": "trace_only",
+  "display_refresh_hz": 90
+}

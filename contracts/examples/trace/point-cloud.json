@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "provenance": "synthetic_trace",
+  "business": "vobree_uplink",
+  "asset_id": "size-trace-point-cloud",
+  "codec": "octree",
+  "unit_kind": "fec_group",
+  "frames": [
+    {
+      "source_frame_id": 0,
+      "generated_ns": 0,
+      "hard_deadline_ns": 50000000,
+      "units": [
+        {
+          "unit_id": 0,
+          "length_bytes": 16,
+          "score": 0.75,
+          "source_symbols": 2
+        }
+      ]
+    }
+  ],
+  "payload_mode": "trace_only"
+}

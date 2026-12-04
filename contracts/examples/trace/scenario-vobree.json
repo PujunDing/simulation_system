@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "provenance": "synthetic_fixture",
+  "scenario_id": "scenario-vobree-trace",
+  "business": "vobree_uplink",
+  "profile": "vobree",
+  "comparison": "C_marked_wrr",
+  "media_manifest": {
+    "path": "contracts/examples/trace/point-cloud.json",
+    "sha256": "24fc3cd07039689cf64ff4fe1056e90cc00355c5ebe41c719c5aad84b24d4869"
+  },
+  "endpoint_config": {
+    "path": "contracts/examples/fixture-bytes/endpoint-profile.ini",
+    "sha256": "7a2429e6254e557ba8ca25a6163b28fddb5316865586988fc48ec8075cfef1a3"
+  },
+  "network": {
+    "topology": "three_hop_ip_core",
+    "bottleneck_direction": "uplink",
+    "uplink": {
+      "ingress": {
+        "capacity_mbps": 100,
+        "propagation_ns": 2000000
+      },
+      "core": {
+        "capacity_mbps": 10,
+        "propagation_ns": 6000000
+      },
+      "egress": {
+        "capacity_mbps": 100,
+        "propagation_ns": 2000000
+      }
+    },
+    "downlink": {
+      "ingress": {
+        "capacity_mbps": 100,
+        "propagation_ns": 2000000
+      },
+      "core": {
+        "capacity_mbps": 10,
+        "propagation_ns": 6000000
+      },
+      "egress": {
+        "capacity_mbps": 100,
+        "propagation_ns": 2000000
+      }
+    },
+    "buffer_bytes": 32768,
+    "admission": "shared_byte_tail_drop",
+    "high_dscp": 34,
+    "ordinary_dscp": 0,
+    "ingress_clear_dscp": false,
+    "background": {
+      "mode": "none"
+    },
+    "impairments": {
+      "mode": "none"
+    },
+    "wrr_weights": {
+      "high": 3,
+      "ordinary": 1
+    }
+  },
+  "seeds": {
+    "media": 1,
+    "network": 2,
+    "background": 3
+  },
+  "window": {
+    "start_ns": 0,
+    "end_ns": 100000000,
+    "follow_up_ns": 10000000
+  },
+  "codec_timing": {
+    "release_rule": "model_from_generation",
+    "decode_granularity": "ready_batch",
+    "encode": {
+      "mode": "fixed",
+      "duration_ns": 4000000,
+      "basis": "estimated",
+      "source_note": "Illustrative engineering estimate for scheduling tests only. No device timing was measured."
+    },
+    "decode": {
+      "mode": "fixed",
+      "duration_ns": 2000000,
+      "basis": "estimated",
+      "source_note": "Illustrative engineering estimate for scheduling tests only. No device timing was measured."
+    }
+  }
+}

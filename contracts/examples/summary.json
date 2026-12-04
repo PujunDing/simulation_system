@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "provenance": "synthetic_fixture",
+  "run_id": "example-derived-cloud",
+  "business": "vobree_uplink",
+  "scenario_id": "scenario-vobree",
+  "comparison": "C_marked_wrr",
+  "window": {
+    "start_ns": 0,
+    "end_ns": 100000000
+  },
+  "follow_up_ns": 10000000,
+  "receiver_ip_throughput_mbps": 0,
+  "on_time_source_goodput_mbps": 0,
+  "mean_frame_jitter_ms": {
+    "value": null,
+    "sample_count": 0
+  },
+  "point_cloud": {
+    "critical_on_time_recovery_pct": {
+      "value": null,
+      "sample_count": 0
+    },
+    "ordinary_on_time_recovery_pct": {
+      "value": null,
+      "sample_count": 0
+    }
+  }
+}

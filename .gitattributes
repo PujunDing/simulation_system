@@ -1,0 +1,22 @@
+# The exact bytes of versioned JSON examples are addressed by SHA-256.
+* text=auto
+*.json text eol=lf
+*.jsonl text eol=lf
+*.hpp text eol=lf
+*.cpp text eol=lf
+*.md text eol=lf
+*.ps1 text eol=lf
+contracts/examples/** text eol=lf
+*.bin -text
+*.pack -text
+# Protocol fingerprints and input manifests address exact on-disk bytes.
+configs/** -text whitespace=trailing-space,cr-at-eol
+media/stereo-preview/** -text whitespace=trailing-space,cr-at-eol
+media/head-motion-sbs/head-poses.csv -text whitespace=trailing-space,cr-at-eol
+models/apps/webrtc/RtcWire.h -text whitespace=trailing-space,cr-at-eol
+models/apps/webrtc/GccAdapter.h -text whitespace=trailing-space,cr-at-eol
+models/apps/webrtc/GCCEstimator.h -text whitespace=trailing-space,cr-at-eol
+models/apps/webrtc/third_party/gymir_gcc/*.h -text whitespace=trailing-space,cr-at-eol
+# A context-only line in the archived upstream patch contains a literal space.
+models/apps/webrtc/third_party/gymir_gcc/*.patch -text -whitespace
+models/apps/vobree/fec_policy.h -text whitespace=trailing-space,cr-at-eol

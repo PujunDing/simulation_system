@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "provenance": "synthetic_fixture",
+  "run_id": "example-derived-cloud",
+  "business": "vobree_uplink",
+  "tx_frame_id": 0,
+  "source_frame_id": 0,
+  "generated_ns": 0,
+  "release_ns": 1000,
+  "hard_deadline_ns": 50000000,
+  "first_source_sent_ns": 3000,
+  "frame_closed_ns": 50000000,
+  "close_reason": "deadline",
+  "delivered_ns": null,
+  "mode": null,
+  "total_source_bytes": 16,
+  "source_bytes": 0,
+  "unit_ids": []
+}

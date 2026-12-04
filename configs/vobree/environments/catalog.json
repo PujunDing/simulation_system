@@ -1,0 +1,362 @@
+{
+  "default": "mid280",
+  "entries": [
+    {
+      "id": "mid280",
+      "label": "280 Mbps · RTT 20 ms · 独立丢包 / 弱乱序",
+      "scenario": "scenario-mid280.json",
+      "nominal_capacity_mbps": [
+        280
+      ],
+      "nominal_rtt_ms": 20,
+      "loss_model": "IID",
+      "loss_probability": 0.03,
+      "reorder_probability": 0.004,
+      "reorder_max_ms": 7.0,
+      "step_ms": [],
+      "seed": 62101,
+      "trace_sha256": "6ba7cf878ed0e03b2853ae412847a6abea3271f75db64c0af20503aae2337682",
+      "original_sha256": {
+        "service_path.csv": "424655f1df07a73c9f11084beeded5368f8db922c8aa402a3cb4bf7152bd6063",
+        "impairment.csv": "2e2db1f7580ed51f5ace99c132a48d5f1189fea12ea997a512e8b8a7ccc20d79",
+        "packet_reorder.csv": "e3cf8d2619914c62b6aa7fe6de49d24fdedefdf0a283b4794877b6d318f77949"
+      },
+      "frame_log_sha256": "a37406aa7d06ca992c1a1cda6c472b024be0b9ea18b5a162cf651859c2af06c7",
+      "original_first_four": [
+        {
+          "source_frame_id": 1051,
+          "usable_bytes": 1747921,
+          "close_ns": 186099000
+        },
+        {
+          "source_frame_id": 1052,
+          "usable_bytes": 1647087,
+          "close_ns": 251669525
+        },
+        {
+          "source_frame_id": 1053,
+          "usable_bytes": 1640843,
+          "close_ns": 315768741
+        },
+        {
+          "source_frame_id": 1054,
+          "usable_bytes": 1664648,
+          "close_ns": 384889136
+        }
+      ]
+    },
+    {
+      "id": "ample320",
+      "label": "320 Mbps · RTT 20 ms · 独立丢包 / 弱乱序",
+      "scenario": "scenario-ample320.json",
+      "nominal_capacity_mbps": [
+        320
+      ],
+      "nominal_rtt_ms": 20,
+      "loss_model": "IID",
+      "loss_probability": 0.03,
+      "reorder_probability": 0.004,
+      "reorder_max_ms": 7.0,
+      "step_ms": [],
+      "seed": 62101,
+      "trace_sha256": "3e0861e4ed1a3cfc09054694b64c0655ce8345ce4e9754368e8ce89af77c0934",
+      "original_sha256": {
+        "service_path.csv": "af591e54fa765d070edc4b9712e25b114c04fb1e95b33dba882d634197fcf46e",
+        "impairment.csv": "2e2db1f7580ed51f5ace99c132a48d5f1189fea12ea997a512e8b8a7ccc20d79",
+        "packet_reorder.csv": "e3cf8d2619914c62b6aa7fe6de49d24fdedefdf0a283b4794877b6d318f77949"
+      },
+      "frame_log_sha256": "81c88bd3e09f82636404fe748ce174c89e78b43c66ff9deea952e71b22caadca",
+      "original_first_four": [
+        {
+          "source_frame_id": 1051,
+          "usable_bytes": 1747921,
+          "close_ns": 186095192
+        },
+        {
+          "source_frame_id": 1052,
+          "usable_bytes": 1647087,
+          "close_ns": 251651849
+        },
+        {
+          "source_frame_id": 1053,
+          "usable_bytes": 1640843,
+          "close_ns": 315768741
+        },
+        {
+          "source_frame_id": 1054,
+          "usable_bytes": 1664648,
+          "close_ns": 384889136
+        }
+      ]
+    },
+    {
+      "id": "high400",
+      "label": "400 Mbps · RTT 20 ms · 独立丢包 / 弱乱序",
+      "scenario": "scenario-high400.json",
+      "nominal_capacity_mbps": [
+        400
+      ],
+      "nominal_rtt_ms": 20,
+      "loss_model": "IID",
+      "loss_probability": 0.03,
+      "reorder_probability": 0.004,
+      "reorder_max_ms": 7.0,
+      "step_ms": [],
+      "seed": 62101,
+      "trace_sha256": "44063a617d5abaf74ba521a1dd04e573542a849973fae9a9d3adb554a37eef25",
+      "original_sha256": {
+        "service_path.csv": "3a17ac7fdf61c53430f87f310a29eb0de52257cc9759eb13e3523568fcff31c6",
+        "impairment.csv": "2e2db1f7580ed51f5ace99c132a48d5f1189fea12ea997a512e8b8a7ccc20d79",
+        "packet_reorder.csv": "e3cf8d2619914c62b6aa7fe6de49d24fdedefdf0a283b4794877b6d318f77949"
+      },
+      "frame_log_sha256": "9f9332f765fab469796ba6c501bd5d159bb286d0fc83857a4bd93776338e8b33",
+      "original_first_four": [
+        {
+          "source_frame_id": 1051,
+          "usable_bytes": 1747921,
+          "close_ns": 186089862
+        },
+        {
+          "source_frame_id": 1052,
+          "usable_bytes": 1647087,
+          "close_ns": 251645967
+        },
+        {
+          "source_frame_id": 1053,
+          "usable_bytes": 1640843,
+          "close_ns": 315768741
+        },
+        {
+          "source_frame_id": 1054,
+          "usable_bytes": 1664648,
+          "close_ns": 384889136
+        }
+      ]
+    },
+    {
+      "id": "step400",
+      "label": "400→280→360 Mbps · RTT 40 ms · 独立丢包 / 弱乱序",
+      "scenario": "scenario-step400.json",
+      "nominal_capacity_mbps": [
+        400,
+        280,
+        360
+      ],
+      "nominal_rtt_ms": 40,
+      "loss_model": "IID",
+      "loss_probability": 0.03,
+      "reorder_probability": 0.004,
+      "reorder_max_ms": 7.0,
+      "step_ms": [
+        49900,
+        99550
+      ],
+      "seed": 62101,
+      "trace_sha256": "aeb34bf7983d6291ddd65869915515b1c9aee0a884d8cbe0ddf3ff4e93d71819",
+      "original_sha256": {
+        "service_path.csv": "fc70f8453e129704c7a744020e752cc7e2af645461a718849b45f60f3457f227",
+        "impairment.csv": "2e2db1f7580ed51f5ace99c132a48d5f1189fea12ea997a512e8b8a7ccc20d79",
+        "packet_reorder.csv": "e3cf8d2619914c62b6aa7fe6de49d24fdedefdf0a283b4794877b6d318f77949"
+      },
+      "frame_log_sha256": "7dc63ce0d5728fe12dde5abcc1651530a8441f9705db8a770f29fadc74bf49c5",
+      "original_first_four": [
+        {
+          "source_frame_id": 1051,
+          "usable_bytes": 1747921,
+          "close_ns": 188129455
+        },
+        {
+          "source_frame_id": 1052,
+          "usable_bytes": 1709354,
+          "close_ns": 251669525
+        },
+        {
+          "source_frame_id": 1053,
+          "usable_bytes": 1667294,
+          "close_ns": 315768741
+        },
+        {
+          "source_frame_id": 1054,
+          "usable_bytes": 1629295,
+          "close_ns": 384889136
+        }
+      ]
+    },
+    {
+      "id": "rtt320",
+      "label": "320 Mbps · RTT 60 ms · 独立丢包 / 弱乱序",
+      "scenario": "scenario-rtt320.json",
+      "nominal_capacity_mbps": [
+        320
+      ],
+      "nominal_rtt_ms": 60,
+      "loss_model": "IID",
+      "loss_probability": 0.03,
+      "reorder_probability": 0.004,
+      "reorder_max_ms": 7.0,
+      "step_ms": [],
+      "seed": 62101,
+      "trace_sha256": "9d6a56eecc61b9500e2cae3a442df6431fc22c43fb3a916dc5a21c175d1ad2e1",
+      "original_sha256": {
+        "service_path.csv": "449da70da2173f9ac92675a508a7e8eaafd1dc56a8c8965e5ee1b726a654aecf",
+        "impairment.csv": "2e2db1f7580ed51f5ace99c132a48d5f1189fea12ea997a512e8b8a7ccc20d79",
+        "packet_reorder.csv": "e3cf8d2619914c62b6aa7fe6de49d24fdedefdf0a283b4794877b6d318f77949"
+      },
+      "frame_log_sha256": "a7210ed1ecdc76d0c83f71d8dc73ca815134d4498bff0d767b56818b54dec29b",
+      "original_first_four": [
+        {
+          "source_frame_id": 1051,
+          "usable_bytes": 1747921,
+          "close_ns": 188129455
+        },
+        {
+          "source_frame_id": 1052,
+          "usable_bytes": 1709354,
+          "close_ns": 251669525
+        },
+        {
+          "source_frame_id": 1053,
+          "usable_bytes": 1667294,
+          "close_ns": 315768741
+        },
+        {
+          "source_frame_id": 1054,
+          "usable_bytes": 1629295,
+          "close_ns": 384889136
+        }
+      ]
+    },
+    {
+      "id": "iid_strong320",
+      "label": "320 Mbps · RTT 60 ms · 独立丢包 / 强乱序",
+      "scenario": "scenario-iid_strong320.json",
+      "nominal_capacity_mbps": [
+        320
+      ],
+      "nominal_rtt_ms": 60,
+      "loss_model": "IID",
+      "loss_probability": 0.03,
+      "reorder_probability": 0.08,
+      "reorder_max_ms": 26.0,
+      "step_ms": [],
+      "seed": 62101,
+      "trace_sha256": "baa18d392ee50543413b9dcdb6ff1216dea956caa30de4735834b8d5c5a4160f",
+      "original_sha256": {
+        "service_path.csv": "449da70da2173f9ac92675a508a7e8eaafd1dc56a8c8965e5ee1b726a654aecf",
+        "impairment.csv": "2e2db1f7580ed51f5ace99c132a48d5f1189fea12ea997a512e8b8a7ccc20d79",
+        "packet_reorder.csv": "27e8f45e044f2a9ecc19584798f15c9640853d3a22725a1012fbb23aba912498"
+      },
+      "frame_log_sha256": "c0d9b5c9f3849d3ef2c816444e553a4e279626da3b58ef0849022e888e280ada",
+      "original_first_four": [
+        {
+          "source_frame_id": 1051,
+          "usable_bytes": 1747921,
+          "close_ns": 188129455
+        },
+        {
+          "source_frame_id": 1052,
+          "usable_bytes": 1709354,
+          "close_ns": 251669525
+        },
+        {
+          "source_frame_id": 1053,
+          "usable_bytes": 1667294,
+          "close_ns": 315768741
+        },
+        {
+          "source_frame_id": 1054,
+          "usable_bytes": 1629295,
+          "close_ns": 384889136
+        }
+      ]
+    },
+    {
+      "id": "burst_weak320",
+      "label": "320 Mbps · RTT 60 ms · 成串丢包 / 弱乱序",
+      "scenario": "scenario-burst_weak320.json",
+      "nominal_capacity_mbps": [
+        320
+      ],
+      "nominal_rtt_ms": 60,
+      "loss_model": "GE4",
+      "loss_probability": 0.03,
+      "reorder_probability": 0.004,
+      "reorder_max_ms": 7.0,
+      "step_ms": [],
+      "seed": 62101,
+      "trace_sha256": "d6c08724be20cbc7483df465005e59bf937b72a5cb4bade918b224f8cd1f76f2",
+      "original_sha256": {
+        "service_path.csv": "449da70da2173f9ac92675a508a7e8eaafd1dc56a8c8965e5ee1b726a654aecf",
+        "impairment.csv": "1158f10b8bf10395e7e66b9bf326a830dada7180ca567fe1e14c8b52577dcb0a",
+        "packet_reorder.csv": "e3cf8d2619914c62b6aa7fe6de49d24fdedefdf0a283b4794877b6d318f77949"
+      },
+      "frame_log_sha256": "732c55036c3a23f0a2d7d9281fc2db3586c06932e1a3b0f40df6565f00106b4a",
+      "original_first_four": [
+        {
+          "source_frame_id": 1051,
+          "usable_bytes": 1668249,
+          "close_ns": 188129455
+        },
+        {
+          "source_frame_id": 1052,
+          "usable_bytes": 1648820,
+          "close_ns": 251669525
+        },
+        {
+          "source_frame_id": 1053,
+          "usable_bytes": 1679456,
+          "close_ns": 315768741
+        },
+        {
+          "source_frame_id": 1054,
+          "usable_bytes": 1639769,
+          "close_ns": 384889136
+        }
+      ]
+    },
+    {
+      "id": "burst320",
+      "label": "320 Mbps · RTT 60 ms · 成串丢包 / 强乱序",
+      "scenario": "scenario-burst320.json",
+      "nominal_capacity_mbps": [
+        320
+      ],
+      "nominal_rtt_ms": 60,
+      "loss_model": "GE4",
+      "loss_probability": 0.03,
+      "reorder_probability": 0.08,
+      "reorder_max_ms": 26.0,
+      "step_ms": [],
+      "seed": 62101,
+      "trace_sha256": "e87bc74b4680f7f43b52add1cd4e72653eaa184a44e70cbcd210af780533ce0f",
+      "original_sha256": {
+        "service_path.csv": "449da70da2173f9ac92675a508a7e8eaafd1dc56a8c8965e5ee1b726a654aecf",
+        "impairment.csv": "1158f10b8bf10395e7e66b9bf326a830dada7180ca567fe1e14c8b52577dcb0a",
+        "packet_reorder.csv": "27e8f45e044f2a9ecc19584798f15c9640853d3a22725a1012fbb23aba912498"
+      },
+      "frame_log_sha256": "613dba48d3371774b6f2c75c4fbb7eceb9d155ff06150389a58d5fdd56d5879a",
+      "original_first_four": [
+        {
+          "source_frame_id": 1051,
+          "usable_bytes": 1668249,
+          "close_ns": 188129455
+        },
+        {
+          "source_frame_id": 1052,
+          "usable_bytes": 1648820,
+          "close_ns": 251669525
+        },
+        {
+          "source_frame_id": 1053,
+          "usable_bytes": 1679456,
+          "close_ns": 315768741
+        },
+        {
+          "source_frame_id": 1054,
+          "usable_bytes": 1639769,
+          "close_ns": 384889136
+        }
+      ]
+    }
+  ]
+}

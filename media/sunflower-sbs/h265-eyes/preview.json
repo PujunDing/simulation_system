@@ -1,0 +1,667 @@
+{
+  "provenance": "decoded_stereo_video",
+  "asset_id": "bbb-sunflower-sbs4k-h265",
+  "encoded_video_sha256": "4519f4c1f73a4077a3ce4caf4abc7aa3028a4957451ed4c22c68b31f42a0e6b4",
+  "frames": [
+    {
+      "source_frame_id": 0,
+      "left": {
+        "path": "000-left.jpg",
+        "sha256": "b0ac6e8deb3272adc2b8187897a50b2b125a3bc27f837a9e17b6ff5a1774477d"
+      },
+      "right": {
+        "path": "000-right.jpg",
+        "sha256": "eaa02612bbc8b741767b206ac958a598882ed1b9f66ff506486b387ce131ef39"
+      }
+    },
+    {
+      "source_frame_id": 1,
+      "left": {
+        "path": "001-left.jpg",
+        "sha256": "929ba633aa20f044005bd9b3332a0605ae0a79395ecc51691cb4ff10de8a8ffe"
+      },
+      "right": {
+        "path": "001-right.jpg",
+        "sha256": "9c3b2b727df955ed1b70659c17c73f4bbe410d6d903b34e42c55271403e9c903"
+      }
+    },
+    {
+      "source_frame_id": 2,
+      "left": {
+        "path": "002-left.jpg",
+        "sha256": "ce8b8e4db06573956376de87666c3fa2e4887275d49ef921d393d5fdab159b28"
+      },
+      "right": {
+        "path": "002-right.jpg",
+        "sha256": "fca33fedd49130ecae2f93ae961b65878cf16800bd4d14222bb9981313070511"
+      }
+    },
+    {
+      "source_frame_id": 3,
+      "left": {
+        "path": "003-left.jpg",
+        "sha256": "0c718bb61d4c8226b567c43f2d46294d84dd4f945cbcf7c7d8569b495e898b8d"
+      },
+      "right": {
+        "path": "003-right.jpg",
+        "sha256": "78546cfb1f09f1fdc002d1764f20df107ab6007ac6f5278b59f31c3bcce6791d"
+      }
+    },
+    {
+      "source_frame_id": 4,
+      "left": {
+        "path": "004-left.jpg",
+        "sha256": "153595eba448821219ab8bd90e2b6a68bd35e160cbf5abe2ce2af7738da008bf"
+      },
+      "right": {
+        "path": "004-right.jpg",
+        "sha256": "5298dfde1e23674ee6319447010b84ea4f31717dae5a87678c597cb14bfe5c5b"
+      }
+    },
+    {
+      "source_frame_id": 5,
+      "left": {
+        "path": "005-left.jpg",
+        "sha256": "6bb36c1544f7dff9fe434c6f117d4a8777165a24b49ecc0db9a7a9915ec0206c"
+      },
+      "right": {
+        "path": "005-right.jpg",
+        "sha256": "e0cbf7bedea3066ecb7e6067df608f9535855ae5f35f5fe03d4e151c25e97550"
+      }
+    },
+    {
+      "source_frame_id": 6,
+      "left": {
+        "path": "006-left.jpg",
+        "sha256": "19e8912f2f151a72e69573e21893bece043906c6c6e223c5a1e0690ebe5401f2"
+      },
+      "right": {
+        "path": "006-right.jpg",
+        "sha256": "162f72335afff449122490fda358c850a118dadb9108a03d41b49bdb01a9f13e"
+      }
+    },
+    {
+      "source_frame_id": 7,
+      "left": {
+        "path": "007-left.jpg",
+        "sha256": "991c4d3ffb822b3bd8a62ed8ab62fd1e5c4dcc1fe4a138b6f5176d963a1102e3"
+      },
+      "right": {
+        "path": "007-right.jpg",
+        "sha256": "38d84a73ef32a36f347d25a894f324d9d79d4d7bb565d8a9e746553f497d2a5f"
+      }
+    },
+    {
+      "source_frame_id": 8,
+      "left": {
+        "path": "008-left.jpg",
+        "sha256": "7a521a79f4fd9c7be81eda1b63434ddf5ea3d1adee0f5efa1b46bd19e0399900"
+      },
+      "right": {
+        "path": "008-right.jpg",
+        "sha256": "7afbc41d640e1d8860f32b25208f90f5a417e6f71f5dcbdadce74afd51c47cf3"
+      }
+    },
+    {
+      "source_frame_id": 9,
+      "left": {
+        "path": "009-left.jpg",
+        "sha256": "931429396af3db345d21d19bed3d54aa86689f0c52028b40c88d61af1d3cc7e4"
+      },
+      "right": {
+        "path": "009-right.jpg",
+        "sha256": "bfe336ec4aee2b6e6367c3efff20a88806005b74ceb4434c6e6e25b88d0c9c7b"
+      }
+    },
+    {
+      "source_frame_id": 10,
+      "left": {
+        "path": "010-left.jpg",
+        "sha256": "e0d6fbfaa13d7cf8f21130c0539f8f9604f14a12dc18794a0c02d03d38356abc"
+      },
+      "right": {
+        "path": "010-right.jpg",
+        "sha256": "f0370b964a7f1ee75b3630c801dbbe6aad90e72d9497168d65103370699eada4"
+      }
+    },
+    {
+      "source_frame_id": 11,
+      "left": {
+        "path": "011-left.jpg",
+        "sha256": "de3f86db0130a1df63639d7f45f842735498866cc930f4c868650716da066a52"
+      },
+      "right": {
+        "path": "011-right.jpg",
+        "sha256": "658d96f2bdf10ecc6f82dc0cffd7ee53892b37ab4c7499922090dc292a77e5c5"
+      }
+    },
+    {
+      "source_frame_id": 12,
+      "left": {
+        "path": "012-left.jpg",
+        "sha256": "93acd5f1877ee556053fcd3ec954a77cbaa9f6fe82d114fe830c7da96758cb9e"
+      },
+      "right": {
+        "path": "012-right.jpg",
+        "sha256": "cc6b56c40c3318e2c01c242a6e12383e14de5c59af9419bd0f6894c32c5994cd"
+      }
+    },
+    {
+      "source_frame_id": 13,
+      "left": {
+        "path": "013-left.jpg",
+        "sha256": "7c85ddb8665c2e6645463cd7fba5f7cc36b396ac435e5408d5a891e6f5a8b672"
+      },
+      "right": {
+        "path": "013-right.jpg",
+        "sha256": "46b8957f50290f66d1873cec571b6cff9cfb9d48ca84724d26567664346e13e4"
+      }
+    },
+    {
+      "source_frame_id": 14,
+      "left": {
+        "path": "014-left.jpg",
+        "sha256": "0880ff5dc863a090c25e371143fc3b1324bcd0382e3c8a6ecdb348577cead8cc"
+      },
+      "right": {
+        "path": "014-right.jpg",
+        "sha256": "fe78eaaf75213798b501846dde45450f38beee7c9dbd18d9663bff6cf92b241b"
+      }
+    },
+    {
+      "source_frame_id": 15,
+      "left": {
+        "path": "015-left.jpg",
+        "sha256": "c9164a4a9bdf665dd965e287965d77301e9492aa1a0f64387ab1a2e3bf6220fa"
+      },
+      "right": {
+        "path": "015-right.jpg",
+        "sha256": "c0b9164cb0bd7ca96884e642b3c0bf5294bb075c1dcde40b2c86a2928d8cbf17"
+      }
+    },
+    {
+      "source_frame_id": 16,
+      "left": {
+        "path": "016-left.jpg",
+        "sha256": "ed1a3ecce01fe072ea7b32b2773fd9e4369257518363cebb014e7cfd22af3b37"
+      },
+      "right": {
+        "path": "016-right.jpg",
+        "sha256": "0d9457352fc7371e0a51d4b7f82d87b5d62ea13a66748ca4c4693487e13cce76"
+      }
+    },
+    {
+      "source_frame_id": 17,
+      "left": {
+        "path": "017-left.jpg",
+        "sha256": "fd58ace21def2ccfdb6d9a0d81c0427cd16a846d5986b1c687edff5fb0f38ad3"
+      },
+      "right": {
+        "path": "017-right.jpg",
+        "sha256": "f0387dda9aa9326fa912b961b83bcb688cebfaada28e13f5447421bb076fcc84"
+      }
+    },
+    {
+      "source_frame_id": 18,
+      "left": {
+        "path": "018-left.jpg",
+        "sha256": "306976f584ef4467267c4543b53522eac92121d62bb8241da64f3d1f5f9fa687"
+      },
+      "right": {
+        "path": "018-right.jpg",
+        "sha256": "6c4f85a34a4a7f24d57c144bae53fe301545c5b8147fb85dc105cc729bec0d0b"
+      }
+    },
+    {
+      "source_frame_id": 19,
+      "left": {
+        "path": "019-left.jpg",
+        "sha256": "e798bc216fd8ace88c456e8069f9c45ccff348680ae9c2692e205c0950f55110"
+      },
+      "right": {
+        "path": "019-right.jpg",
+        "sha256": "f33c0684fd5705812ae25725f2be0db2034c0ea460f7525a655acce62f4f876a"
+      }
+    },
+    {
+      "source_frame_id": 20,
+      "left": {
+        "path": "020-left.jpg",
+        "sha256": "bb6d2f2d3aa18b70996f4d7966102c2c9a5fc7894fab0e9e0990843542eff0cf"
+      },
+      "right": {
+        "path": "020-right.jpg",
+        "sha256": "c3c53701488a597ce772115109482a587b48787e07a556d820b5029435e4cb04"
+      }
+    },
+    {
+      "source_frame_id": 21,
+      "left": {
+        "path": "021-left.jpg",
+        "sha256": "985d184831b9a6dcee71844390f299f1bd8ba991e5d062308627162f8221e296"
+      },
+      "right": {
+        "path": "021-right.jpg",
+        "sha256": "8d3f6f415fd1c7e2835ca7adfa8211bce6e28b853d9b3ae8ca8625f1c99ecf8b"
+      }
+    },
+    {
+      "source_frame_id": 22,
+      "left": {
+        "path": "022-left.jpg",
+        "sha256": "d6c4d654b61d4c252411425c15e54dbd869316a1377ee66ac98c0cd3cf424a8d"
+      },
+      "right": {
+        "path": "022-right.jpg",
+        "sha256": "b5b927ea317dafda1198378116fb2901795143faa581614b6d924454d3754bef"
+      }
+    },
+    {
+      "source_frame_id": 23,
+      "left": {
+        "path": "023-left.jpg",
+        "sha256": "380eeaaf8204adbada11d1d621e0fd4e34612d031e5281da192271cff57fcce8"
+      },
+      "right": {
+        "path": "023-right.jpg",
+        "sha256": "bb02d101dfe2a9bc6e8fc9df0e09fc2d9ff27e21f391056c6b41cb0061ec862c"
+      }
+    },
+    {
+      "source_frame_id": 24,
+      "left": {
+        "path": "024-left.jpg",
+        "sha256": "585e630b2ec5ee50fc30f0b1f1d89f5553b335a41fe9eedb929214913c8e61f7"
+      },
+      "right": {
+        "path": "024-right.jpg",
+        "sha256": "e88d80cd136035b6a68e37e5a0b30d780ffc162ecc4ae0bd76d9ecd8c2d72e89"
+      }
+    },
+    {
+      "source_frame_id": 25,
+      "left": {
+        "path": "025-left.jpg",
+        "sha256": "217e63342a91c1bdb9715352e0f21af0f57acd1d61ce5f205b8e8d302efe86a4"
+      },
+      "right": {
+        "path": "025-right.jpg",
+        "sha256": "a0fa4afff336d55d4de80c570ceecbb04f8b27395a6bb73272b334aff4511b87"
+      }
+    },
+    {
+      "source_frame_id": 26,
+      "left": {
+        "path": "026-left.jpg",
+        "sha256": "201fd3614283c90d9b69fa30c8d2cc31a48f6c5179e57b0899effa179c0e5e9d"
+      },
+      "right": {
+        "path": "026-right.jpg",
+        "sha256": "f8fc5679ca3ca2a61def4404b9b39fef13b87b5e53d1b8655f505e80dc41b424"
+      }
+    },
+    {
+      "source_frame_id": 27,
+      "left": {
+        "path": "027-left.jpg",
+        "sha256": "b9c6d8daafc8aa6a094dbc6d544456b9af26bde1196e852a1b3081a074c142a0"
+      },
+      "right": {
+        "path": "027-right.jpg",
+        "sha256": "25edc182ff1c1d10f4afce933026ebea224d2cd99ee7d96b621651f95306d032"
+      }
+    },
+    {
+      "source_frame_id": 28,
+      "left": {
+        "path": "028-left.jpg",
+        "sha256": "854e629cf11662f6ed93044a1401194d342eb0b401d63a0f0822d6f50b746dd3"
+      },
+      "right": {
+        "path": "028-right.jpg",
+        "sha256": "996478b583eb9dab5f0d0330b4fb46f1501f1e3971b811dfa12106ff3136825f"
+      }
+    },
+    {
+      "source_frame_id": 29,
+      "left": {
+        "path": "029-left.jpg",
+        "sha256": "1fde4a8403dc12d2f8cfcbcb08af7dfd924de9f278db3ac2d113ec99a21f0bb5"
+      },
+      "right": {
+        "path": "029-right.jpg",
+        "sha256": "e9c5ee3b44a618f801a166ee8cf4bf2b2e0808065229dae57500769aee488372"
+      }
+    },
+    {
+      "source_frame_id": 30,
+      "left": {
+        "path": "030-left.jpg",
+        "sha256": "5fd7154548515133aa8eccbd4f9c6fd2e5b64799c043bdfa8650a956b1e220a9"
+      },
+      "right": {
+        "path": "030-right.jpg",
+        "sha256": "5d8279c9816f8ce5c32bf769aa8ec51a24fa902e45e5d06e2e864e0cb79798e8"
+      }
+    },
+    {
+      "source_frame_id": 31,
+      "left": {
+        "path": "031-left.jpg",
+        "sha256": "2a2f0a9934a8b97e3ea25fffb98d746f7e20ac1d19f125386c2e2095d3a5ed87"
+      },
+      "right": {
+        "path": "031-right.jpg",
+        "sha256": "9b097fc0db9c5fd7957d01811475d58218395a3d83c0eed7e9cd2afc1a300f7e"
+      }
+    },
+    {
+      "source_frame_id": 32,
+      "left": {
+        "path": "032-left.jpg",
+        "sha256": "7c6c189c1c242649de933c7c73c1e9eba5bc419aab71f266f6c2f1163f9aba6a"
+      },
+      "right": {
+        "path": "032-right.jpg",
+        "sha256": "81698187156b1873a390914bc3d839bcd3daef17ea6beaf45a3a3dbbcaec31c6"
+      }
+    },
+    {
+      "source_frame_id": 33,
+      "left": {
+        "path": "033-left.jpg",
+        "sha256": "d7d175374658e3fc662e74ab2a98a5b091ff05259cfaeb58e03506907427d66a"
+      },
+      "right": {
+        "path": "033-right.jpg",
+        "sha256": "8a270069550b14d7176a7c9a2e16c8825154e76b42e5992a0dd645d1351cf50f"
+      }
+    },
+    {
+      "source_frame_id": 34,
+      "left": {
+        "path": "034-left.jpg",
+        "sha256": "aff6971de4b97df2ddd9465b7a66a5dc8fe4893446adff4d771f2bfbe83d80f3"
+      },
+      "right": {
+        "path": "034-right.jpg",
+        "sha256": "2824a609388e626d03fdf8c5fe529a8ad86e8b9fa6b658a8b08d177cf1c02079"
+      }
+    },
+    {
+      "source_frame_id": 35,
+      "left": {
+        "path": "035-left.jpg",
+        "sha256": "9a8217edfe92efe1eb25bf8e464418aa574a635e07279c89f17a1767810e2bcd"
+      },
+      "right": {
+        "path": "035-right.jpg",
+        "sha256": "98dc7ebd8eb2bad9d7b8d761834210dd06dcd24acf4bc92c1dec505defdf47fe"
+      }
+    },
+    {
+      "source_frame_id": 36,
+      "left": {
+        "path": "036-left.jpg",
+        "sha256": "94fd2212a143d0c49f9957ab858e4edc7de9441fb7de0391330dddbc7c2675ca"
+      },
+      "right": {
+        "path": "036-right.jpg",
+        "sha256": "edf2f1904c0c75d96ce3057202a7907016540e9d3b83e6061ba9c366b38d71c3"
+      }
+    },
+    {
+      "source_frame_id": 37,
+      "left": {
+        "path": "037-left.jpg",
+        "sha256": "7de21038d163131f55fa0dd6041bbc244785376ae04309d1ed1c5d7da6c8dbd3"
+      },
+      "right": {
+        "path": "037-right.jpg",
+        "sha256": "f1d09b8fdfc39e7a8548df559d623925c211557578394daab8df342b907ee4db"
+      }
+    },
+    {
+      "source_frame_id": 38,
+      "left": {
+        "path": "038-left.jpg",
+        "sha256": "3e0ffcbad6a2bd44123b11fc50227971cb8641790783a6dfaa58f49bec6b2148"
+      },
+      "right": {
+        "path": "038-right.jpg",
+        "sha256": "0869956b23d0786b84678fa958d29810d6dc798995fe64fdca3f56e3196e6df9"
+      }
+    },
+    {
+      "source_frame_id": 39,
+      "left": {
+        "path": "039-left.jpg",
+        "sha256": "c4cb84ec976bc1692154fda60222c272e5994fe11b4bc79fdfd5e13d3075d916"
+      },
+      "right": {
+        "path": "039-right.jpg",
+        "sha256": "0382f8d965f87598606a2f49444d7b962cb67de024d45db72069dafab0a9601e"
+      }
+    },
+    {
+      "source_frame_id": 40,
+      "left": {
+        "path": "040-left.jpg",
+        "sha256": "f1bef7d63928361fa1bd208bbc5f4e7fcc524ea5a73bfe5753753227eb087d01"
+      },
+      "right": {
+        "path": "040-right.jpg",
+        "sha256": "9cd2dc8d38a85d244f562c709c39f4d1031639427d328275f0621b2e00f9dc64"
+      }
+    },
+    {
+      "source_frame_id": 41,
+      "left": {
+        "path": "041-left.jpg",
+        "sha256": "5d10778cd676f8bcab157a85c8fe4ab6e2d7ef46e547f77decd9b569fc925caa"
+      },
+      "right": {
+        "path": "041-right.jpg",
+        "sha256": "0897b53f45db15a7d0e2c9c2c8c0bed844003cd4f99526888a8e2f4951cc16ef"
+      }
+    },
+    {
+      "source_frame_id": 42,
+      "left": {
+        "path": "042-left.jpg",
+        "sha256": "ec3794ec2a5ddb1f0c3233fbc7f6b2ed8d1ed69a8bb1a9fcadca514372f64366"
+      },
+      "right": {
+        "path": "042-right.jpg",
+        "sha256": "5b76e952d89f76b49143427a15c4ddf8e9cfe628873227a709c89782db33ea55"
+      }
+    },
+    {
+      "source_frame_id": 43,
+      "left": {
+        "path": "043-left.jpg",
+        "sha256": "56428273bfe69df63f21d9d902f2e0e48d83a5af8b9eceee960127849212bb4d"
+      },
+      "right": {
+        "path": "043-right.jpg",
+        "sha256": "86ce8bbe88baea65be6ba750a5da5f3ad7398149341723098d2377476d2d1c4e"
+      }
+    },
+    {
+      "source_frame_id": 44,
+      "left": {
+        "path": "044-left.jpg",
+        "sha256": "0d76a4e7dd6fdf41477b92e2b5ab7dae0f2afd99dcf56636dfec4fe33f624398"
+      },
+      "right": {
+        "path": "044-right.jpg",
+        "sha256": "c87208d1b81c19ada4d4fcde9d2b9abc39e213902e30de677ad5dab54cfe828c"
+      }
+    },
+    {
+      "source_frame_id": 45,
+      "left": {
+        "path": "045-left.jpg",
+        "sha256": "77e332c0e2931c919fc0d06edc897c08fb6aad76899e8113a217a0373b590aa2"
+      },
+      "right": {
+        "path": "045-right.jpg",
+        "sha256": "7530be6dd5966f7acd932ffa15b0a1eca3b0a800ee873804ade9bce179915ae5"
+      }
+    },
+    {
+      "source_frame_id": 46,
+      "left": {
+        "path": "046-left.jpg",
+        "sha256": "5e0c5d69ddd687cd5a24bf35ead4727b0d21982492f050f091dd2ef586c4674a"
+      },
+      "right": {
+        "path": "046-right.jpg",
+        "sha256": "ee36c17143a9af8060973031b3c5602acd94b47c768d86805ce5b1c0e834a9d0"
+      }
+    },
+    {
+      "source_frame_id": 47,
+      "left": {
+        "path": "047-left.jpg",
+        "sha256": "f2ccb04475e8a9fa1f12511854cc54506919ed16a77e8e84c3f95acc8329609b"
+      },
+      "right": {
+        "path": "047-right.jpg",
+        "sha256": "a999a8e57c9ab9bbe9ef1799fb6e84c950cf79b71150f5618ea3a49de9cd530f"
+      }
+    },
+    {
+      "source_frame_id": 48,
+      "left": {
+        "path": "048-left.jpg",
+        "sha256": "c7dacedfa68a897ca49010079e1488c3fb8b950521ce552d95521378733fadba"
+      },
+      "right": {
+        "path": "048-right.jpg",
+        "sha256": "d6a098209dcea01416f73b80540c19dbe13045090d63fdb782ceeb25bb6ea432"
+      }
+    },
+    {
+      "source_frame_id": 49,
+      "left": {
+        "path": "049-left.jpg",
+        "sha256": "c5769128ed054bfb6bcd849a2edddc108a61e45aab16c857c1a62ce51da7271e"
+      },
+      "right": {
+        "path": "049-right.jpg",
+        "sha256": "496f6f1bff57f9aced4ea10ce73075c8b38aa80e148e744d866fc47340b38c19"
+      }
+    },
+    {
+      "source_frame_id": 50,
+      "left": {
+        "path": "050-left.jpg",
+        "sha256": "014ff0b62be3a3dbe9aad05a4ec8151fb789715784ccd1a29becd1c993d76cf3"
+      },
+      "right": {
+        "path": "050-right.jpg",
+        "sha256": "896cc6f8a3f94e4b12cea35bef60652f1f806d53a57ca82db72cc86574cc835c"
+      }
+    },
+    {
+      "source_frame_id": 51,
+      "left": {
+        "path": "051-left.jpg",
+        "sha256": "65e583d27b5ac77c68d75cfa8b8373204152531b965b3d774645baf78e4fdf13"
+      },
+      "right": {
+        "path": "051-right.jpg",
+        "sha256": "1467490d4a056871071125d12073ef287c741e42946ea9e2974de7bbba0f13f8"
+      }
+    },
+    {
+      "source_frame_id": 52,
+      "left": {
+        "path": "052-left.jpg",
+        "sha256": "ac5f76a6ad53aac6ec08f84df23b4fcc2d2abe9c94da55f06357f358a1a7fa59"
+      },
+      "right": {
+        "path": "052-right.jpg",
+        "sha256": "4a7bfd2da056ef59c8dab2ef28e0a83567c66fbf0490eabb2bbfd259eedd906b"
+      }
+    },
+    {
+      "source_frame_id": 53,
+      "left": {
+        "path": "053-left.jpg",
+        "sha256": "0dcfe9c55ec5f7efa9dfc85a71ce79f05b04c7e6ff294dea93e50ce104c3d936"
+      },
+      "right": {
+        "path": "053-right.jpg",
+        "sha256": "b4cf4774a56c959b78f50f9f90871436a9c63fa1af4e4fde9e78f2ad51091131"
+      }
+    },
+    {
+      "source_frame_id": 54,
+      "left": {
+        "path": "054-left.jpg",
+        "sha256": "5e49b37e27fc75869515f3386c4d066df16dcbd48d4387d8b4e562665846cd3d"
+      },
+      "right": {
+        "path": "054-right.jpg",
+        "sha256": "855ff854da8e67fec5c6e7d0ad041d0c640d2ae7cf6cbbd6282a6ad1ca011ba1"
+      }
+    },
+    {
+      "source_frame_id": 55,
+      "left": {
+        "path": "055-left.jpg",
+        "sha256": "1148c939332898c2adeb3db653a6e72d4766a9f695dd6c3405afcf87c0c01f22"
+      },
+      "right": {
+        "path": "055-right.jpg",
+        "sha256": "583b75762bdc583c7c5a2c7316fc6e500341d3dbac225fbafc255c70852e8195"
+      }
+    },
+    {
+      "source_frame_id": 56,
+      "left": {
+        "path": "056-left.jpg",
+        "sha256": "96522df07fa41d8fbb723d53fd702b2d2675ddb725e22b27233ea4d9614e6aec"
+      },
+      "right": {
+        "path": "056-right.jpg",
+        "sha256": "6709a5a2f353425536f07c6a088ab519dc2d6f849de3df036fc67415c71add0f"
+      }
+    },
+    {
+      "source_frame_id": 57,
+      "left": {
+        "path": "057-left.jpg",
+        "sha256": "bc8365b1cb022cee0f37382f218b85d168d83ec1bc2ae3ffb6b578c697df02bc"
+      },
+      "right": {
+        "path": "057-right.jpg",
+        "sha256": "f7bdce20b709ada1256333b4a3106060448f79b8d8f53c9022bb29637764069a"
+      }
+    },
+    {
+      "source_frame_id": 58,
+      "left": {
+        "path": "058-left.jpg",
+        "sha256": "97b4d84ae9cce72df4ee4ba382e0b98fb69221e28d6d83ec5d8ebbd4628cc1a3"
+      },
+      "right": {
+        "path": "058-right.jpg",
+        "sha256": "f68af44deae3862473bb9e4ffc4ed43b11063ba7f7038b308033664a464949dc"
+      }
+    },
+    {
+      "source_frame_id": 59,
+      "left": {
+        "path": "059-left.jpg",
+        "sha256": "11ddc8381679310e4ad440876db259a9a1892bb4eba52fe0c8d9872da9d1e042"
+      },
+      "right": {
+        "path": "059-right.jpg",
+        "sha256": "fe9e05a44c55a4a9b645f2903b0069dfc6108f0d93ca2131203cdc217492d658"
+      }
+    }
+  ]
+}

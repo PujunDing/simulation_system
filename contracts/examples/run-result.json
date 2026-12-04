@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "provenance": "synthetic_fixture",
+  "run_id": "example-failure-index",
+  "business": "vobree_uplink",
+  "scenario_id": "scenario-vobree",
+  "comparison": "C_marked_wrr",
+  "status": "failed",
+  "engine": {
+    "omnetpp_version": "fixture",
+    "inet_version": "fixture",
+    "model_revision": "fixture"
+  },
+  "command": [
+    "contract-fixture-only"
+  ],
+  "exit_code": null,
+  "failure_reason": "Synthetic input rejection. No process started.",
+  "artifacts": {
+    "scenario_snapshot": {
+      "path": "scenario-vobree.json",
+      "sha256": "ff1aba4540286988d3a598c7e5cdc9ca0533a78d77afa838b1c31d28d0f3ebef"
+    },
+    "stdout": {
+      "path": "fixture-bytes/process.stdout.txt",
+      "sha256": "b5c563dbdb9b614286950dd35b97d5fe7af014eb9f5df19333e6991a650bc21e"
+    },
+    "stderr": {
+      "path": "fixture-bytes/process.stderr.txt",
+      "sha256": "822887fbc3345d988f3a3bfa7f47a98a978b8a01ab0d1ac2ea763b3ac0c1528d"
+    }
+  }
+}

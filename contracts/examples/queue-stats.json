@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "provenance": "synthetic_fixture",
+  "run_id": "example-derived-cloud",
+  "business": "vobree_uplink",
+  "window": {
+    "start_ns": 0,
+    "end_ns": 100000000
+  },
+  "direction": "uplink",
+  "node": "R1",
+  "interface": "core",
+  "queue_class": "high",
+  "traffic": "high_media",
+  "offered_wire_bytes": 0,
+  "admitted_wire_bytes": 0,
+  "admission_drop_wire_bytes": 0,
+  "dequeued_wire_bytes": 0,
+  "start_occupancy_wire_bytes": 0,
+  "end_occupancy_wire_bytes": 0,
+  "mean_wait_ms": {
+    "value": null,
+    "sample_count": 0
+  }
+}

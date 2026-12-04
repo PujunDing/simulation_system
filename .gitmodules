@@ -1,0 +1,3 @@
+[submodule "qtui"]
+	path = .agents/skills/qt-ui
+	url = https://github.com/11CirCle/QtUI.skill.git

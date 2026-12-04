@@ -1,0 +1,9 @@
+{
+  "source": "Procedurally rendered 3D room with a synchronized 64 mm stereo rig",
+  "master_sha256": "c91d5e183c79956c4a88f6b43dcbd60f513a5690cd59c3d4ee0a191a7e215e00",
+  "poses_sha256": "697433fa71785de94795e2abc287b4387a374f69e78a33fda57eaf2819a43aa5",
+  "pixel_layout": "3840x2160 half-width side-by-side, left eye first",
+  "fps": 30,
+  "frames": 120,
+  "encoder": "ffmpeg version 8.0.1-full_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers"
+}

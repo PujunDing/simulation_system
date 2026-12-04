@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bupt:immersive-sim:v1:summary",
+  "title": "单场仿真摘要",
+  "description": "一个运行一个 JSON 对象，区分源时刻、交付时刻与接口到达窗。",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "provenance": {
+      "enum": [
+        "simulation",
+        "synthetic_fixture"
+      ]
+    },
+    "run_id": { "$ref": "#/$defs/id" },
+    "scenario_id": { "$ref": "#/$defs/id", "description": "源业务场景编号，允许在该场景上另选网络工况。" },
+    "network_condition": {
+      "type": "object",
+      "description": "本次执行实际采用的媒体方向、论文轨迹、起点和额外背景。旧版归档可能缺少本对象。",
+      "properties": {
+        "paper_environment": {"type":["string","null"],"pattern":"^[a-z0-9_]+$"},
+        "path_offset_ms": {"type":"integer","minimum":0,"exclusiveMaximum":150000},
+        "media_direction": {"enum":["uplink","downlink"]},
+        "background_mode": {"enum":["none","constant","trace"]},
+        "background_mbps": {"type":"number","exclusiveMinimum":0}
+      },
+      "required":["paper_environment","path_offset_ms","media_direction","background_mode"],
+      "if":{"properties":{"background_mode":{"const":"constant"}}},
+      "then":{"required":["background_mbps"]},
+      "else":{"not":{"required":["background_mbps"]}},
+      "additionalProperties":false
+    },
+    "business": {
+      "enum": [
+        "vobree_uplink",
+        "webrtc_stereo_downlink"
+      ]
+    },
+    "comparison": {
+      "enum": [
+        "A_fifo",
+        "B_marked_fifo",
+        "C_marked_wrr"
+      ]
+    },
+    "window": { "$ref": "#/$defs/window" },
+    "follow_up_ns": { "$ref": "#/$defs/count" },
+    "receiver_ip_throughput_mbps": {
+      "type": "number",
+      "minimum": 0
+    },
+    "on_time_source_goodput_mbps": {
+      "type": "number",
+      "minimum": 0
+    },
+    "mean_frame_jitter_ms": { "$ref": "#/$defs/measure" },
+    "point_cloud": {
+      "type": "object",
+      "properties": {
+        "critical_on_time_recovery_pct": { "$ref": "#/$defs/percent" },
+        "ordinary_on_time_recovery_pct": { "$ref": "#/$defs/percent" }
+      },
+      "required": [
+        "critical_on_time_recovery_pct",
+        "ordinary_on_time_recovery_pct"
+      ],
+      "additionalProperties": false
+    },
+    "stereo_video": {
+      "type": "object",
+      "properties": {
+        "on_time_new_display_pct": { "$ref": "#/$defs/percent" },
+        "new_display_fps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "repeat_duration_ms": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "on_time_new_display_pct",
+        "new_display_fps",
+        "repeat_duration_ms"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "provenance",
+    "run_id",
+    "scenario_id",
+    "business",
+    "comparison",
+    "window",
+    "follow_up_ns",
+    "receiver_ip_throughput_mbps",
+    "on_time_source_goodput_mbps",
+    "mean_frame_jitter_ms"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "positive": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    },
+    "measure": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            { "type": "null" }
+          ]
+        },
+        "sample_count": { "$ref": "#/$defs/count" }
+      },
+      "required": [
+        "value",
+        "sample_count"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "sample_count": {
+                "const": 0
+              }
+            },
+            "required": [
+              "sample_count"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sample_count": {
+                "minimum": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "window": {
+      "type": "object",
+      "properties": {
+        "start_ns": { "$ref": "#/$defs/count" },
+        "end_ns": { "$ref": "#/$defs/positive" }
+      },
+      "required": [
+        "start_ns",
+        "end_ns"
+      ],
+      "additionalProperties": false
+    },
+    "percent": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            { "type": "null" }
+          ]
+        },
+        "sample_count": { "$ref": "#/$defs/count" }
+      },
+      "required": [
+        "value",
+        "sample_count"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "sample_count": {
+                "const": 0
+              }
+            },
+            "required": [
+              "sample_count"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sample_count": {
+                "minimum": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "business": { "const": "vobree_uplink" }
+        },
+        "required": [
+          "business"
+        ]
+      },
+      "then": {
+        "properties":{"network_condition":{"properties":{"media_direction":{"const":"uplink"}}}},
+        "required": [
+          "point_cloud"
+        ],
+        "not": {
+          "required": [
+            "stereo_video"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "business": { "const": "webrtc_stereo_downlink" }
+        },
+        "required": [
+          "business"
+        ]
+      },
+      "then": {
+        "properties":{"network_condition":{"properties":{"media_direction":{"const":"downlink"}}}},
+        "required": [
+          "stereo_video"
+        ],
+        "not": {
+          "required": [
+            "point_cloud"
+          ]
+        }
+      }
+    }
+  ]
+}

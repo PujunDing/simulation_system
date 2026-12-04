@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "provenance": "experiment_design",
+  "scenario_id": "webrtc-sunflower-sbs4k-h264",
+  "business": "webrtc_stereo_downlink",
+  "profile": "webrtc",
+  "comparison": "C_marked_wrr",
+  "media_manifest": {
+    "path": "configs/webrtc/measured-h264.json",
+    "sha256": "b189db0d7fbc4fedafcd3c5a051462ba9f7ca089ac5e459548ba46954e46164f"
+  },
+  "endpoint_config": {
+    "path": "configs/webrtc/endpoint-gcc.ini",
+    "sha256": "b56849c020a81949ed8076143e43322b11c7803a88917c1118e134fd6c9cfbba"
+  },
+  "network": {
+    "topology": "three_hop_ip_core",
+    "bottleneck_direction": "downlink",
+    "uplink": {
+      "ingress": {
+        "capacity_mbps": 1000,
+        "propagation_ns": 0
+      },
+      "core": {
+        "capacity_mbps": 40,
+        "propagation_ns": 10000000
+      },
+      "egress": {
+        "capacity_mbps": 1000,
+        "propagation_ns": 0
+      }
+    },
+    "downlink": {
+      "ingress": {
+        "capacity_mbps": 1000,
+        "propagation_ns": 0
+      },
+      "core": {
+        "capacity_mbps": 280,
+        "propagation_ns": 10000000
+      },
+      "egress": {
+        "capacity_mbps": 1000,
+        "propagation_ns": 0
+      }
+    },
+    "buffer_bytes": 1000000,
+    "admission": "shared_byte_tail_drop",
+    "high_dscp": 34,
+    "ordinary_dscp": 0,
+    "ingress_clear_dscp": false,
+    "background": {
+      "mode": "none"
+    },
+    "impairments": {
+      "mode": "trace",
+      "trace": {
+        "path": "configs/vobree/environments/traces/mid280.csv",
+        "sha256": "6ba7cf878ed0e03b2853ae412847a6abea3271f75db64c0af20503aae2337682"
+      }
+    },
+    "wrr_weights": {
+      "high": 3,
+      "ordinary": 1
+    }
+  },
+  "seeds": {
+    "media": 1,
+    "network": 62101,
+    "background": 3
+  },
+  "window": {
+    "start_ns": 0,
+    "end_ns": 2000000000,
+    "follow_up_ns": 150000000
+  },
+  "codec_timing": {
+    "release_rule": "model_from_generation",
+    "decode_granularity": "frame",
+    "encode": {
+      "mode": "fixed",
+      "duration_ns": 3000000,
+      "basis": "estimated",
+      "source_note": "Illustrative engineering estimate for scheduling tests only. No device timing was measured."
+    },
+    "decode": {
+      "mode": "fixed",
+      "duration_ns": 1000000,
+      "basis": "estimated",
+      "source_note": "Illustrative engineering estimate for scheduling tests only. No device timing was measured."
+    }
+  },
+  "paper_environment": "mid280",
+  "path_offset_ms": 0
+}

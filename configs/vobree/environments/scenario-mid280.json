@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "provenance": "experiment_design",
+  "scenario_id": "vobree-paper-mid280",
+  "business": "vobree_uplink",
+  "profile": "vobree",
+  "comparison": "A_fifo",
+  "media_manifest": {
+    "path": "configs/vobree/media.json",
+    "sha256": "9f77ff20bb68b5dbfe352d120e33c45192cc05c84781efecba6057d10f0a21ba"
+  },
+  "endpoint_config": {
+    "path": "configs/vobree/endpoint.json",
+    "sha256": "d72dc7e2821bda32dc4cc881f371d84a2bb1c7f781221dc131579db35fbf30e4"
+  },
+  "network": {
+    "topology": "three_hop_ip_core",
+    "bottleneck_direction": "uplink",
+    "uplink": {
+      "ingress": {
+        "capacity_mbps": 1000,
+        "propagation_ns": 0
+      },
+      "core": {
+        "capacity_mbps": 280,
+        "propagation_ns": 10000000
+      },
+      "egress": {
+        "capacity_mbps": 1000,
+        "propagation_ns": 0
+      }
+    },
+    "downlink": {
+      "ingress": {
+        "capacity_mbps": 1000,
+        "propagation_ns": 0
+      },
+      "core": {
+        "capacity_mbps": 40,
+        "propagation_ns": 10000000
+      },
+      "egress": {
+        "capacity_mbps": 1000,
+        "propagation_ns": 0
+      }
+    },
+    "buffer_bytes": 1000000,
+    "admission": "shared_byte_tail_drop",
+    "high_dscp": 34,
+    "ordinary_dscp": 0,
+    "ingress_clear_dscp": false,
+    "background": {
+      "mode": "none"
+    },
+    "impairments": {
+      "mode": "trace",
+      "trace": {
+        "path": "configs/vobree/environments/traces/mid280.csv",
+        "sha256": "6ba7cf878ed0e03b2853ae412847a6abea3271f75db64c0af20503aae2337682"
+      }
+    }
+  },
+  "seeds": {
+    "media": 62101,
+    "network": 62101,
+    "background": 11
+  },
+  "window": {
+    "start_ns": 0,
+    "end_ns": 270000000,
+    "follow_up_ns": 200000000
+  },
+  "codec_timing": {
+    "release_rule": "use_recorded_release",
+    "decode_granularity": "ready_batch",
+    "encode": {
+      "mode": "by_source_frame",
+      "basis": "estimated",
+      "source_note": "Seed 62101 original preencoded release clock; interstage delay is recorded, not an online dense Octree encode measurement.",
+      "frames": [
+        {
+          "source_frame_id": 1051,
+          "duration_ns": 26916900
+        },
+        {
+          "source_frame_id": 1052,
+          "duration_ns": 27063100
+        },
+        {
+          "source_frame_id": 1053,
+          "duration_ns": 27326600
+        },
+        {
+          "source_frame_id": 1054,
+          "duration_ns": 27481300
+        }
+      ]
+    },
+    "decode": {
+      "mode": "fixed",
+      "duration_ns": 2000000,
+      "basis": "estimated",
+      "source_note": "One receiver batch of qualified Octree groups at frame close. 2 ms engineering estimate for application decode; ideal-MDS symbol repair has a separate 2 ms native service."
+    }
+  }
+}

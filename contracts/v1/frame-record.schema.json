@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bupt:immersive-sim:v1:frame-record",
+  "title": "逐生成帧交付记录",
+  "description": "一个发送帧一行（NDJSON），含未交付帧；sim_time 以纳秒计。",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "provenance": {
+      "enum": [
+        "simulation",
+        "synthetic_fixture"
+      ]
+    },
+    "run_id": { "$ref": "#/$defs/id" },
+    "business": {
+      "enum": [
+        "vobree_uplink",
+        "webrtc_stereo_downlink"
+      ]
+    },
+    "tx_frame_id": { "$ref": "#/$defs/count" },
+    "source_frame_id": { "$ref": "#/$defs/count" },
+    "generated_ns": { "$ref": "#/$defs/count" },
+    "release_ns": { "$ref": "#/$defs/count" },
+    "hard_deadline_ns": { "$ref": "#/$defs/count" },
+    "first_source_sent_ns": {
+      "anyOf": [
+        { "$ref": "#/$defs/count" },
+        { "type": "null" }
+      ]
+    },
+    "frame_closed_ns": { "$ref": "#/$defs/count" },
+    "close_reason": {
+      "enum": [
+        "complete",
+        "deadline",
+        "wait_gain_exhausted",
+        "no_input",
+        "dependency_missing",
+        "end_of_follow_up"
+      ]
+    },
+    "delivered_ns": {
+      "anyOf": [
+        { "$ref": "#/$defs/count" },
+        { "type": "null" }
+      ]
+    },
+    "mode": {
+      "anyOf": [
+        {
+          "enum": [
+            "partial",
+            "complete"
+          ]
+        },
+        { "type": "null" }
+      ]
+    },
+    "total_source_bytes": { "$ref": "#/$defs/positive" },
+    "source_bytes": { "$ref": "#/$defs/count" },
+    "unit_ids": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/count" },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "decode_ready_ns": {
+      "anyOf": [
+        { "$ref": "#/$defs/count" },
+        { "type": "null" }
+      ]
+    },
+    "first_display_ns": {
+      "anyOf": [
+        { "$ref": "#/$defs/count" },
+        { "type": "null" }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "provenance",
+    "run_id",
+    "business",
+    "tx_frame_id",
+    "source_frame_id",
+    "generated_ns",
+    "release_ns",
+    "hard_deadline_ns",
+    "first_source_sent_ns",
+    "frame_closed_ns",
+    "close_reason",
+    "delivered_ns",
+    "mode",
+    "total_source_bytes",
+    "source_bytes"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "positive": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": null
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "delivered_ns": { "type": "null" },
+          "source_bytes": {
+            "const": 0
+          },
+          "unit_ids": {
+            "maxItems": 0
+          },
+          "first_display_ns": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "partial",
+              "complete"
+            ]
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "delivered_ns": { "$ref": "#/$defs/count" },
+          "source_bytes": { "$ref": "#/$defs/positive" },
+          "first_source_sent_ns": { "$ref": "#/$defs/count" },
+          "unit_ids": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "business": { "const": "vobree_uplink" }
+        },
+        "required": [
+          "business"
+        ]
+      },
+      "then": {
+        "required": [
+          "unit_ids"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "decode_ready_ns"
+              ]
+            },
+            {
+              "required": [
+                "first_display_ns"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "business": { "const": "webrtc_stereo_downlink" }
+        },
+        "required": [
+          "business"
+        ]
+      },
+      "then": {
+        "required": [
+          "decode_ready_ns",
+          "first_display_ns"
+        ],
+        "properties": {
+          "mode": {
+            "anyOf": [
+              { "const": "complete" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "unit_ids"
+          ]
+        }
+      }
+    }
+  ]
+}
