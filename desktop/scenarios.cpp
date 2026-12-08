@@ -64,65 +64,16 @@ Conditions traceConditions(const QJsonObject& network,const QDir& base,qint64 st
 }
 
 QList<ScenarioChoice> scenarioChoices(const QString& root,const QString& business) {
-    QList<ScenarioChoice> result;
-    QSet<QString> listed;
-    const QDir environments(root+"/configs/vobree/environments");
-    const auto catalogPath=environments.filePath("catalog.json");
-    if(business=="vobree_uplink" && QFileInfo::exists(catalogPath)) {
-        auto catalog=readObject(catalogPath);
-        for(auto v:catalog["entries"].toArray()){
-            auto e=v.toObject();
-            QString path=QFileInfo(environments.filePath(e["scenario"].toString())).absoluteFilePath();
-            if(!QFileInfo::exists(path))continue;
-            listed.insert(path);
-            // All eight paper scenarios share this source. The network is chosen separately.
-            if(e["id"]==catalog["default"])
-                result.append({path,"Longdress · 4 帧","论文参考工况",true,true});
-        }
-        const auto longReplay=QDir(root).filePath("build/long-vobree/scenario-mid280.json");
-        if(QFileInfo::exists(longReplay))
-            result.append({longReplay,"Longdress · 长时回放","论文参考工况",true,false});
-    }
-    QDirIterator it(root+"/configs",{"*.json"},QDir::Files,QDirIterator::Subdirectories);
-    while(it.hasNext()){
-        QString path=QFileInfo(it.next()).absoluteFilePath();QString name=QFileInfo(path).fileName();
-        if(listed.contains(path) || (!name.contains("scenario") && !name.contains("competition")))continue;
-        auto cfg=readObject(path);
-        if(cfg["business"]!=business || !cfg.contains("network"))continue;
-        auto net=cfg["network"].toObject();auto bg=net["background"].toObject();
-        bool stress=bg["mode"]!="none";QString label=cfg["scenario_id"].toString();
-        bool continuous=QFileInfo(path).dir().dirName()=="continuous" && label=="vobree-mid280-continuous-wait";
-        if (continuous) {
-            auto mediaPath=QDir(root).filePath(cfg["media_manifest"].toObject()["path"].toString());
-            if(!QFileInfo::exists(mediaPath))continue;
-            auto n=readObject(mediaPath)["frames"].toArray().size();
-            result.append({path,QString("连续帧 · 自适应等待（mid280，%1 帧）").arg(n),"论文参考工况",true,false});
-            continue;
-        }
-        const bool sunflower=name=="scenario-measured-h264.json" || name=="scenario-measured-h265.json";
-        const bool headMotion=name=="scenario-head-motion-h264.json" || name=="scenario-head-motion-h265.json";
-        if(sunflower || headMotion){
-            const bool avc=name.endsWith("-h264.json");
-            const QString title=sunflower?"Big Buck Bunny":"快速转头";
-            result.append({path,title+" · "+(avc?"H.264":"H.265"),"实测双目码流",false,sunflower && avc});
-            continue;
-        }
-        if(name=="scenario-gcc.json")label="GCC / NACK 示例";
-        else if(business=="webrtc_stereo_downlink" && name=="scenario.json")label="H.264 · 及时重传";
-        else if(name=="scenario-late.json")label="H.265 · 迟到重传";
-        else if(name.contains("competition"))label="共享瓶颈 · "+label;
-        // A default alias of a published paper scenario should appear only once in the menu.
-        if(business=="vobree_uplink" && name=="scenario.json" && !stress && !listed.isEmpty())continue;
-        result.append({path,label,stress?"额外背景竞争压力测试":"协议验证",false,false});
-    }
-    std::stable_sort(result.begin(),result.end(),[](const auto& a,const auto& b){
-        if(a.paper!=b.paper)return a.paper;
-        if(a.preferred!=b.preferred)return a.preferred;
-        if((a.group=="实测双目码流")!=(b.group=="实测双目码流"))return a.group=="实测双目码流";
-        if(a.paper && b.paper)return false;
-        return a.label<b.label;
-    });
-    return result;
+    const QDir project(root);
+    ScenarioChoice choice;
+    // Explicit scenario and archive loading still accept the short validation inputs.
+    if(business=="vobree_uplink")
+        choice={project.absoluteFilePath("build/longdress-dataset/sequence-300x4/scenario.json"),
+                "Longdress · 80 s","完整数据集",true};
+    else if(business=="webrtc_stereo_downlink")
+        choice={project.absoluteFilePath("build/stereo-long/scenario.json"),"快速转头 · 80 s","实测双目码流"};
+    if(QFileInfo(choice.path).isFile())return {choice};
+    return {};
 }
 
 QJsonObject paperReference(const QString& root,const QJsonObject& net) {

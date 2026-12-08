@@ -1,6 +1,7 @@
 #include "Receiver.h"
 #include "Observer.h"
 #include "CloudSender.h"
+#include "../LiveObservation.h"
 #include <memory>
 #include "inet/applications/base/ApplicationBase.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -34,7 +35,7 @@ struct LocalFrame {
     int64_t closeNs=0;
     int64_t firstSeenNs=-1;
     int64_t softNs=-1;
-    int64_t receiveLimitNs=0;
+    int64_t receiveLimitNs=0, firstExtensionNs=-1;
     int recoveredBytes=0, checks=0, extensions=0;
     int unitsByOriginalDeadline=0, bytesByOriginalDeadline=0;
     int unitsAtFirstExtension=0, bytesAtFirstExtension=0;
@@ -59,8 +60,12 @@ class VoBreeApp: public ApplicationBase, public UdpSocket::ICallback {
     UdpSocket socket;
     L3Address peer;
     bool sender=false,paceScheduled=false;
-    bool holdToDeadline=false;
+    bool live=false;
+    bool holdToDeadline=false, probeWait=false;
+    std::string waitMode;
+    int64_t minCollectionNs=0;
     double waitCostPerMs=.001;
+    DeadlineProbe deadlineProbe;
     std::vector<Plan> frames;
     std::vector<LocalFrame> receiver;
     std::set<Wake*> scheduled;
@@ -86,6 +91,8 @@ class VoBreeApp: public ApplicationBase, public UdpSocket::ICallback {
     void trace(const char* kind,int f,const std::string& details,bool feedback=false) {
         events<<nowNs()<<'\t'<<getSimulation()->getEventNumber()<<'\t'<<f<<'\t'
               <<(feedback?"downlink":"uplink")<<'\t'<<kind<<'\t'<<details<<'\n';
+        if(live && live_preview::isMilestone(kind))
+            live_preview::publish(*this,kind,f,f<0?-1:frames.at(f).fid,details);
     }
     void packetEvent(const char* event,int id,const Symbol& s,int dscp) {
         std::ostringstream d;
@@ -102,6 +109,8 @@ class VoBreeApp: public ApplicationBase, public UdpSocket::ICallback {
         p->insertAtBack(makeShared<BytesChunk>(data));
         socket.setDscp(dscp);
         packetEvent("packet_sent",id,s,dscp);
+        if(live && s.role==Source)
+            live_preview::publish(*this,"source_offer",s.frame,frames.at(s.frame).fid,name);
         socket.sendTo(p,peer,9021);
     }
     void loadPlans() {
@@ -173,7 +182,7 @@ class VoBreeApp: public ApplicationBase, public UdpSocket::ICallback {
         put<uint32_t>(b,0,id);put<int64_t>(b,4,nowNs());
         put<double>(b,12,observer.target);put<float>(b,20,observer.loss);put<float>(b,24,observer.repeat_loss);
         emitUdp(b,(1<<30)+id,{-1,-1,0,0,Feedback},false,0);
-        control<<nowNs()<<",feedback_created,"<<id<<','<<nowNs()<<','<<observer.target<<','<<observer.loss<<'\n';
+        if(control.is_open())control<<nowNs()<<",feedback_created,"<<id<<','<<nowNs()<<','<<observer.target<<','<<observer.loss<<'\n';
         wake(ReportTick,-1,nextReportNs());
     }
     void applyReport(const std::vector<uint8_t>& b,int dscp) {
@@ -186,7 +195,7 @@ class VoBreeApp: public ApplicationBase, public UdpSocket::ICallback {
         applyStep(transport->on_feedback({nowNs()},feedback));
         if(transport->appliedReport()==previous)return;
         ++applied;rateVector.record(transport->ceilingMbps());
-        control<<nowNs()<<",feedback_applied,"<<id<<','<<ns(stamp)<<','<<transport->ceilingMbps()<<','<<estimate.loss_fraction<<'\n';
+        if(control.is_open())control<<nowNs()<<",feedback_applied,"<<id<<','<<ns(stamp)<<','<<transport->ceilingMbps()<<','<<estimate.loss_fraction<<'\n';
     }
     std::string unitIds(int fi) const {
         std::ostringstream out;out<<'[';
@@ -195,7 +204,7 @@ class VoBreeApp: public ApplicationBase, public UdpSocket::ICallback {
         out<<']';return out.str();
     }
     void logWait(int fi,const char* event,const char* decision,int64_t next=-1,
-                 int historical=0,int fallback=0) {
+                 int historical=0,int fallback=0,const char* probeTrigger="") {
         const auto& r=receiver[fi];
         const int units=static_cast<int>(r.announced.size());
         waits<<nowNs()<<','<<fi<<','<<frames[fi].fid<<','<<event<<','
@@ -204,12 +213,19 @@ class VoBreeApp: public ApplicationBase, public UdpSocket::ICallback {
              <<units<<','<<r.recoveredBytes<<','<<r.checks<<','<<r.extensions<<','
              <<(r.extensions?units-r.unitsAtFirstExtension:0)<<','
              <<(r.extensions?r.recoveredBytes-r.bytesAtFirstExtension:0)<<','
-             <<historical<<','<<fallback<<','<<(holdToDeadline?"hold_to_deadline":"adaptive")<<','
-             <<r.receiveLimitNs<<','<<r.unitsByOriginalDeadline<<','<<r.bytesByOriginalDeadline<<'\n';
+             <<historical<<','<<fallback<<','<<waitMode<<','
+             <<r.receiveLimitNs<<','<<r.unitsByOriginalDeadline<<','<<r.bytesByOriginalDeadline;
+        if(probeWait)waits<<','<<ns(deadlineProbe.budgetMs())<<','<<probeTrigger;
+        waits<<'\n';
     }
     void close(int fi,std::string reason) {
         auto& r=receiver[fi];if(r.closed)return;
         r.closed=true;r.closeNs=nowNs();
+        if(probeWait){
+            const double extraMs=r.firstExtensionNs>=0 ? ms(r.closeNs-r.firstExtensionNs) : 0.;
+            const int gainedBytes=r.firstExtensionNs>=0 ? r.recoveredBytes-r.bytesAtFirstExtension : 0;
+            deadlineProbe.closed(std::isfinite(r.state.first),extraMs,gainedBytes,r.state.bytes,waitCostPerMs);
+        }
         logWait(fi,"close",reason.c_str());
         const bool delivered=!r.announced.empty();
         std::string complete=(r.announced.size()==frames[fi].units.size())?"complete":"partial";
@@ -262,10 +278,16 @@ class VoBreeApp: public ApplicationBase, public UdpSocket::ICallback {
             if(r.history.size()>45)r.history.erase(r.history.begin(),r.history.end()-45);
             if(holdToDeadline){
                 logWait(fi,"first_arrival","hold_to_deadline");
-            }else{
+            }else if(probeWait && !r.closed){
+                r.softNs=ns(deadlineProbe.firstCheck(ms(frames[fi].release),state.first,state.hard));
+                const bool checkBeforeHard=r.softNs<r.receiveLimitNs;
+                logWait(fi,"first_arrival","adaptive_probe",checkBeforeHard?r.softNs:-1);
+                if(checkBeforeHard)wake(CloseSoft,fi,r.softNs,2);
+            }else if(!probeWait){
                 double soft=softAge(state,r.history);
-                r.softNs=std::min(r.receiveLimitNs,nowNs()+ns(soft));
-                bool checkBeforeHard=soft<state.hard-state.first;
+                const auto releaseFloor=frames[fi].release+minCollectionNs;
+                r.softNs=std::min(r.receiveLimitNs,std::max(nowNs()+ns(soft),releaseFloor));
+                const bool checkBeforeHard=soft<state.hard-state.first && releaseFloor<r.receiveLimitNs;
                 logWait(fi,"first_arrival",r.history.size()<6?"cold_start":"history",checkBeforeHard?r.softNs:-1);
                 if(checkBeforeHard)wake(CloseSoft,fi,r.softNs,2);
             }
@@ -280,36 +302,51 @@ protected:
     void initialize(int stage) override {
         ApplicationBase::initialize(stage);
         if(stage!=INITSTAGE_LOCAL)return;
+        live=live_preview::enabled();
         sender=par("isSender");endNs=par("endNs").intValue();observer.target=par("openingCeiling");
-        const std::string waitMode=par("waitMode").stringValue();
+        observer.rebaseDelayFloor=par("rebaseDelayFloor").boolValue();
+        observer.corroborateDrain=par("corroborateDrain").boolValue();
+        waitMode=par("waitMode").stringValue();
         holdToDeadline=waitMode=="hold_to_deadline";
+        probeWait=waitMode=="adaptive_probe";
         waitCostPerMs=par("waitCostPerMs").doubleValue();
         if(!std::isfinite(waitCostPerMs) || waitCostPerMs<=0)
             throw omnetpp::cRuntimeError("waitCostPerMs must be a positive finite cost per millisecond");
         const auto grace=par("receiveGraceNs").intValue();
-        if((!holdToDeadline && waitMode!="adaptive")||grace<0||grace>50000000||(!holdToDeadline && grace!=0))
+        minCollectionNs=par("minCollectionNs").intValue();
+        if((!holdToDeadline && !probeWait && waitMode!="adaptive" && waitMode!="adaptive_low")||grace<0||grace>50000000||(!holdToDeadline && grace!=0))
             throw cRuntimeError("Invalid receiver wait mode or extra grace");
+        if(minCollectionNs<0 || minCollectionNs>150000000 || (minCollectionNs>0 && waitMode!="adaptive_low"))
+            throw cRuntimeError("Invalid receiver minimum collection time");
         feedbackRng.seed(par("mediaSeed").intValue()+90121);
         loadPlans();
         events.open(sender?"vo-sender.tsv":"vo-receiver.tsv");
-        control.open(sender?"vo-sender-control.csv":"vo-receiver-control.csv");
-        control<<"time_ns,event,report_id,sample_ns,target_mbps,loss\n"<<std::setprecision(17);
+        const bool fullDiagnostics = !live_preview::compactRecording();
+        if(fullDiagnostics) {
+            control.open(sender?"vo-sender-control.csv":"vo-receiver-control.csv");
+            control<<"time_ns,event,report_id,sample_ns,target_mbps,loss\n"<<std::setprecision(17);
+        }
         if(!sender){
             waits.open("vo-wait.csv");
             waits<<"time_ns,tx_frame_id,source_frame_id,event,first_arrival_ns,history_frames,soft_deadline_ns,"
                    "hard_deadline_ns,decision,next_check_ns,recovered_units,recovered_source_bytes,checks,extensions,"
                    "extra_units,extra_source_bytes,history_horizons,fallback_horizons,wait_mode,receiver_deadline_ns,"
-                   "recovered_by_original_deadline_units,recovered_by_original_deadline_bytes\n";
+                   "recovered_by_original_deadline_units,recovered_by_original_deadline_bytes";
+            if(probeWait)waits<<",probe_budget_ns,probe_trigger";
+            waits<<'\n';
         }
         if(sender){
-            budgets.open("vo-budget.csv");budgets<<"frame,unit_id,k,ratio_pct,total_budget,quota,feedback_id,feedback_age_ms,ceiling_mbps\n";
+            if(fullDiagnostics) {
+                budgets.open("vo-budget.csv");
+                budgets<<"frame,unit_id,k,ratio_pct,total_budget,quota,feedback_id,feedback_age_ms,ceiling_mbps\n";
+            }
             std::vector<QuotaTable> tables;
             for(const auto& f:frames){
                 tables.emplace_back();
                 for(const auto& u:f.units)tables.back().push_back(u.quotas);
             }
             transport=std::make_unique<CloudSender>(load_fec_policy("fec_lookup.csv"),std::move(tables),budgets,
-                par("mediaSeed").intValue(),par("scoreFloor").doubleValue(),par("highDscp").intValue(),observer.target);
+                par("mediaSeed").intValue(),par("scoreFloor").doubleValue(),par("highDscp").intValue(),observer.target,fullDiagnostics);
             rateVector.setName("pacingCeilingMbps");
         }
     }
@@ -348,17 +385,32 @@ protected:
             auto& r=receiver[fi];if(r.closed)break;
             const auto decision=assessWait(r.state,r.history,lossSamples,nowMs(),waitCostPerMs);
             ++r.checks;
-            const auto next=std::min(frames[fi].deadline,nowNs()+ns(5.));
-            if(decision.extend){
+            const auto next=std::min(frames[fi].deadline,nowNs()+ns(DeadlineProbe::stepMs));
+            const char* trigger="";
+            bool extend=false;
+            if(probeWait){
+                switch(deadlineProbe.check(r.state,nowMs(),decision.extend)){
+                case ProbeTrigger::progress: trigger="receiver_progress"; extend=true; break;
+                case ProbeTrigger::history: trigger="estimated_gain"; extend=true; break;
+                case ProbeTrigger::explore: trigger="explore"; extend=true; break;
+                case ProbeTrigger::sufficient: trigger="target_reached"; break;
+                case ProbeTrigger::stalled: trigger="stalled"; break;
+                case ProbeTrigger::deadline: trigger="deadline"; break;
+                }
+            }else{
+                extend=decision.extend || (waitMode=="adaptive_low" && extendLowCompleteness(r.state,nowMs()));
+            }
+            if(extend){
                 if(r.extensions==0){
+                    r.firstExtensionNs=nowNs();
                     r.unitsAtFirstExtension=static_cast<int>(r.announced.size());
                     r.bytesAtFirstExtension=r.recoveredBytes;
                 }
                 ++r.extensions;
             }
-            logWait(fi,"soft_check",decision.extend?"extend":"stop",decision.extend?next:-1,
-                    decision.historyHorizons,decision.fallbackHorizons);
-            if(decision.extend)wake(CloseSoft,fi,next,2);
+            logWait(fi,"soft_check",extend?"extend":"stop",extend?next:-1,
+                    decision.historyHorizons,decision.fallbackHorizons,trigger);
+            if(extend)wake(CloseSoft,fi,next,2);
             else close(fi,nowNs()>=frames[fi].deadline?"deadline":"wait_gain_exhausted");
             break;}
         case Decode:
@@ -385,6 +437,7 @@ protected:
     void finish() override {
         recordScalar(sender?"mediaPacketsIssued":"controlReportsIssued",sender?transport->packetsIssued():sentReports);
         if(sender)recordScalar("controlReportsApplied",applied);
+        else recordScalar("delayFloorRebases",observer.delayFloorRebases);
         ApplicationBase::finish();
     }
 public:

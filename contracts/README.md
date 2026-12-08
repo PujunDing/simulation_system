@@ -59,6 +59,10 @@
 
 ## 事件与归档
 
+轻量归档以索引的 `recording_profile: compact` 标记。其 `events` 仅保留回放所需的帧级事件，投影后的序号可跳号。点云逐帧表保留首包、关闭前末包、末包时刻（纳秒）及关闭后的接收包数。汇总指标和这些证据均从未裁剪的运行事件一次计算。
+
+可选 `network_activity` 采用 UTF-8 NDJSON。每行含 `version=1`、`run_id`、`start_ns`、`end_ns`、`uplink`、`downlink`、`background`。窗口左闭右开，时长为 100 ms，尾窗可更短。两条方向各有按路径顺序排列的三跳，每跳依次为媒体发送字节、媒体成功接收字节、媒体接收错误包数、全流量队列丢弃包数、全流量队列峰值字节。后两列只在核心段有值。`background` 表示窗口内核心出口有背景流量入队。实时监看只消费完整行，游标只读取结束时间已到的窗口。
+
 逐事件流使用 UTF-8 NDJSON，每行独立通过 [event.schema.json](v1/event.schema.json)。同一运行内 `seq` 唯一且按记录顺序递增，`sim_time_ns` 非递减；事件必须引用已登记的运行与业务。所有帧级动作均能追溯到发送帧和源帧，显示时隙的帧号仅写在 details 中。new、repeat 同时记录 displayed_tx_frame_id 与 displayed_source_frame_id；repeat 保持上一实际显示帧的两种 ID，initial_wait 两种 ID 均缺省。帧内修复对应的 `unit_recovered` 事件携带有效源字节。按期完整度分母取自原始媒体输入，包括未获得交付的内容。
 
 | 事件族 | 关键字段及消费方式 |
@@ -86,3 +90,14 @@
 ## 验证分工
 
 JSON Schema 检查类型、各业务的方向、枚举、条件必填字段和成功/失败索引形状。文件层核验引用散列、场景与媒体关联及归档路径边界。媒体导入器核实偏移、时间基、左右眼、解码依赖与原始字节。事件/结果核验器检查跨行顺序、唯一性、队列及字节守恒和帧因果链。各层应独立报告失败位置及字段路径。配对运行、实际解码、丢包恢复和 Qt 呈现需要随后运行真实短场景验收。
+## 工作台实时事件（R02、R03、R05、R06、R07；T02、T03、T05、T06、T07）
+
+使用 `runner/run.py start --live` 时，运行器在输入及预览冻结完成后原子发布 `live-inputs.json`。它包含 `schema_version`（`1.0`）、`run_id`、`business`、实际应用的 `scenario`、`media_manifest` 引用以及存在时的 `preview_points` 或 `stereo_preview` 引用。引用的路径相对于该次运行目录。工作台可在仿真尚未结束时读取这些输入。
+
+完整行可增量读取自 `native/live.ndjson`。每行包含 `sim_time_ns`、`event_type`、`tx_frame_id`、`source_frame_id` 和 `details`。时间单位为仿真纳秒，按原生事件执行顺序写出，缺少帧标识时为 `-1`。帧相关类型为 `frame_generated`、`frame_released`、`first_source_sent`、`frame_delivered`、`frame_closed`、`decode_ready`。`first_source_sent` 记录该帧第一个源包在源端 PPP 接口实际发出的时刻，与归档帧表一致。其他帧事件沿用原生事件的 `details`。双目按 `display_slot` 中的 `outcome` 及已显示的同一帧 ID 驱动两眼。点云恢复画面依据 `frame_delivered` 的 `unit_ids`，在同帧 `decode_ready` 后更新。逐帧曲线在关闭时计算，空交付的完整度为零，时延缺样。
+
+实时模式在发布事件时按仿真时钟进行约 1× 的墙钟节流。该节流只作用于墙钟，仿真事件的时间戳、随机种子和传输行为沿用相同配置。界面轮询文件的新增完整行，运行结束、整理归档和取消均沿用现有进程控制。正式终态索引中的 `live_trace` 为可选引用，存在时随归档进行散列校验。取消运行的实时观测只作为该次中间结果，未完成的行不进入图。关闭实时监看时继续使用原有离线模式。
+
+循环点云的预览可带可选字段 `aliases`，每项为 `[本次素材中的 source_frame_id, 预览 frames 中的原内容帧编号]`。数组中的目标编号直接查询 `frames`，点样本与组编号由同一个原内容帧提供。旧预览按 `frames` 直接键入；两种格式共用相同的冻结、散列校验和媒体渲染入口。
+
+完整数据集可为单个预览帧提供 `points_ref`。该引用相对预览清单，限定在 `point-previews/`，引用文件是该帧的点样本 JSON 数组，元素为 `[x, y, z, r, g, b, unit_id]`。同一帧使用内联 `points` 或 `points_ref`。运行器随索引复制并核验引用，终态校验会复查分帧文件。Qt 在显示该帧时读取其样本并缓存少量近期帧。样本与实际交付的源字节分开计量。

@@ -4,6 +4,8 @@
 #include <sstream>
 #include <unordered_map>
 
+#include "LiveJournal.h"
+#include "NetworkObservation.h"
 #include "sim/network.hpp"
 #include "inet/queueing/queue/PacketQueue.h"
 #include "inet/networklayer/ipv4/Ipv4Header_m.h"
@@ -18,36 +20,77 @@ using namespace inet::queueing;
 class CoreTrace : public cSimpleModule, public cListener {
     std::ofstream file;
     std::ofstream physical;
+    live_preview::Journal preview;
+    NetworkObservation observation;
+    bool live = false;
   protected:
     void initialize() override {
-        file.open("core-queue.csv");
-        if (!file) throw cRuntimeError("Cannot create core-queue.csv");
-        file << "time_ns,direction,node,interface,event,queue_class,traffic,packet_id,outer_dscp,wire_bytes,wait_ns\n";
+        observation.open();
+        if (!observation.compact()) {
+            file.open("core-queue.csv");
+            if (!file) throw cRuntimeError("Cannot create core-queue.csv");
+            file << "time_ns,direction,node,interface,event,queue_class,traffic,packet_id,outer_dscp,wire_bytes,wait_ns\n";
+        }
         physical.open("ppp-frames.csv");
         if (!physical) throw cRuntimeError("Cannot create ppp-frames.csv");
         physical << "time_ns,event,node,interface,packet_id,wire_bytes\n";
         for (auto signal : {packetSentToLowerSignal, receptionEndedSignal, packetDroppedSignal})
             getParentModule()->subscribe(signal, this);
+        live = live_preview::enabled();
+        if (live) {
+            preview.open();
+            getParentModule()->subscribe(live_preview::signal(), this);
+        }
     }
     void receiveSignal(cComponent *source, simsignal_t signal, cObject *object, cObject *) override {
+        if (live && signal == live_preview::signal()) {
+            const auto stamp = simTime().inUnit(SIMTIME_NS);
+            observation.advance(stamp);
+            preview.observe(stamp, *static_cast<const live_preview::Observation*>(object));
+            return;
+        }
         auto ppp = dynamic_cast<Ppp*>(source);
         if (!ppp) return;
         auto packet = check_and_cast<Packet*>(object);
         if (signal == packetDroppedSignal && !packet->hasBitError()) return;
         auto port = ppp->getParentModule();
+        const auto *node = port->getParentModule()->getName();
+        const auto timeNs = simTime().inUnit(SIMTIME_NS);
         const char *event = signal == packetSentToLowerSignal ? "tx" :
                             signal == receptionEndedSignal ? "rx" : "rx_error";
-        physical << simTime().inUnit(SIMTIME_NS) << ',' << event << ','
-                 << port->getParentModule()->getName() << ",ppp" << port->getIndex() << ','
-                 << packet->getName() << ',' << packet->getByteLength() << '\n';
-        if (!physical) throw cRuntimeError("Cannot write ppp-frames.csv");
+        const bool tx = signal == packetSentToLowerSignal;
+        const bool error = signal == packetDroppedSignal;
+        const bool endpoint = std::string_view(node) == "sender" || std::string_view(node) == "receiver";
+        const auto name = std::string_view(packet->getName());
+        const auto bytes = packet->getByteLength();
+        observation.packet(timeNs, node, port->getIndex(), tx, error, bytes, name);
+        // Endpoint measurements still supply the real wire timestamps for normalization.
+        if (!observation.compact() || (endpoint && !error &&
+            !NetworkObservation::startsWith(name, "background-"))) {
+            physical << timeNs << ',' << event << ','
+                     << node << ",ppp" << port->getIndex() << ',' << name << ',' << bytes << '\n';
+            if (!physical) throw cRuntimeError("Cannot write ppp-frames.csv");
+        }
+        if (live && tx && endpoint)
+            preview.sourceWireStart(timeNs, packet->getName());
     }
     void finish() override {
         for (auto signal : {packetSentToLowerSignal, receptionEndedSignal, packetDroppedSignal})
             getParentModule()->unsubscribe(signal, this);
+        if (live) getParentModule()->unsubscribe(live_preview::signal(), this);
+        observation.finish();
     }
   public:
-    std::ostream& output() { return file; }
+    void queueRow(int64_t stamp, bool uplink, const char *action, const char *service,
+                  const char *traffic, const char *packet, int dscp, int bytes, int64_t waitNs,
+                  int64_t occupancy) {
+        observation.queue(stamp, uplink, action, service, traffic, bytes, waitNs, occupancy);
+        if (observation.compact()) return;
+        file << stamp << (uplink ? ",uplink,r1,ppp1," : ",downlink,r2,ppp0,")
+             << action << ',' << service << ',' << traffic << ',' << packet << ','
+             << dscp << ',' << bytes << ',' << waitNs << '\n';
+        if (!file) throw cRuntimeError("Cannot write core-queue.csv");
+    }
 };
 Define_Module(CoreTrace);
 
@@ -94,11 +137,8 @@ class CoreQueue : public PacketQueue {
     void row(const char *event, Packet *p, const Observation& o) {
         const char *q = o.service == sim::ServiceQueue::Unified ? "fifo" :
                         o.service == sim::ServiceQueue::High ? "high" : "ordinary";
-        auto& out = trace->output();
-        out << simTime().inUnit(SIMTIME_NS) << (uplink ? ",uplink,r1,ppp1," : ",downlink,r2,ppp0,")
-            << event << ',' << q << ',' << traffic(p) << ',' << p->getName() << ','
-            << o.dscp << ',' << o.bytes << ',' << (simTime()-o.arrival).inUnit(SIMTIME_NS) << '\n';
-        if (!out) throw cRuntimeError("Cannot write core-queue.csv");
+        trace->queueRow(simTime().inUnit(SIMTIME_NS), uplink, event, q, traffic(p), p->getName(),
+                        o.dscp, o.bytes, (simTime()-o.arrival).inUnit(SIMTIME_NS), occupancy);
     }
   protected:
     void initialize(int stage) override {

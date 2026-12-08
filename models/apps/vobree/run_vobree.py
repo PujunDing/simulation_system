@@ -81,6 +81,12 @@ def compile_input(scenario, out, base=ROOT):
     endpoint=json.loads(verified(scenario["endpoint_config"], base))
     if endpoint["profile"]!="vo_measured-adaptive_smooth-v1" or media["business"]!="vobree_uplink":
         raise ValueError("Unsupported VoBREE media or endpoint profile")
+    rebase=endpoint.get("rebase_delay_floor", False)
+    corroborate=endpoint.get("corroborate_drain", False)
+    if type(rebase) is not bool:
+        raise ValueError("rebase_delay_floor must be a boolean")
+    if type(corroborate) is not bool:
+        raise ValueError("corroborate_drain must be a boolean")
     (out/"fec_lookup.csv").write_bytes(verified(endpoint["fec_lookup"], base))
     timing=scenario["codec_timing"]
     win=scenario["window"]
@@ -90,12 +96,17 @@ def compile_input(scenario, out, base=ROOT):
     wait=scenario.get("receiver_wait",{"mode":"adaptive","extra_ns":0})
     wait_mode=wait["mode"]
     cost_per_ms=wait.get("cost_per_ms",.001)
-    if cost_per_ms not in (.0005,.00075,.001,.0015,.002) or ("cost_per_ms" in wait and wait_mode!="adaptive"):
+    adaptive_wait = wait_mode in ("adaptive", "adaptive_low", "adaptive_probe")
+    if cost_per_ms not in (.0005,.00075,.001,.0015,.002) or ("cost_per_ms" in wait and not adaptive_wait):
         raise ValueError("Waiting cost must be one of the five paper values and applies to adaptive waiting only")
     grace=wait["extra_ns"]
-    if (wait_mode not in ("adaptive","hold_to_deadline") or type(grace) is not int or not 0<=grace<=50_000_000
-            or (wait_mode=="adaptive" and grace)):
-        raise ValueError("Invalid receiver_wait: use adaptive with zero grace, or hold_to_deadline with 0..50000000 ns")
+    min_collection=wait.get("min_collection_ns",0)
+    if ((not adaptive_wait and wait_mode != "hold_to_deadline") or type(grace) is not int
+            or not 0 <= grace <= 50_000_000 or (adaptive_wait and grace)):
+        raise ValueError("Invalid receiver_wait: adaptive modes require zero grace, hold_to_deadline allows 0..50000000 ns")
+    if (type(min_collection) is not int or not 0 <= min_collection <= 150_000_000
+            or ("min_collection_ns" in wait and wait_mode != "adaptive_low")):
+        raise ValueError("Invalid receiver_wait: min_collection_ns requires adaptive_low and must be 0..150000000 ns")
     if grace and any(f["hard_deadline_ns"]+grace+duration(timing["decode"],f["source_frame_id"])
                      >win["end_ns"]+win["follow_up_ns"] for f in frames):
         raise ValueError("follow_up_ns must cover receiver grace and subsequent decode time")
@@ -134,7 +145,10 @@ def compile_input(scenario, out, base=ROOT):
     lines=[f"include {network_base}","", "[General]",*network_ini(scenario,base=base),
            "*.sender.numApps = 1","*.receiver.numApps = 1",
            '*.sender.app[0].typename = "VoBreeApp"','*.receiver.app[0].typename = "VoBreeApp"',
+           f'*.receiver.app[0].rebaseDelayFloor = {str(rebase).lower()}',
+           f'*.receiver.app[0].corroborateDrain = {str(corroborate).lower()}',
            f'*.receiver.app[0].waitMode = "{wait_mode}"',f'*.receiver.app[0].receiveGraceNs = {grace}',
+           f'*.receiver.app[0].minCollectionNs = {min_collection}',
            f'*.receiver.app[0].waitCostPerMs = {cost_per_ms}',
            "*.sender.app[0].isSender = true",f'**.app[0].mediaSeed = {scenario["seeds"]["media"]}',
            f'**.app[0].highDscp = {scenario["network"]["high_dscp"] if scenario["comparison"]!="A_fifo" else 0}',
@@ -202,8 +216,9 @@ def main():
     scenario=json.loads(a.scenario.read_text(encoding="utf-8-sig"))
     from runner.freeze import worker_base
     frames=compile_input(scenario,out,base=worker_base(a.scenario))
-    command,env=launch_spec(out/"vo.ini",out)
-    (out/"vobree-command.json").write_text(json.dumps(command),encoding="utf8")
+    command,env=launch_spec(out/"vo.ini",out,run_id=a.run_id,window=scenario["window"])
+    if env.get("SIM_WORKBENCH_COMPACT") != "1":
+        (out/"vobree-command.json").write_text(json.dumps(command),encoding="utf8")
     subprocess.run(command,cwd=out,env=env,check=True)
     normalize_events(out,frames,a.run_id)
 

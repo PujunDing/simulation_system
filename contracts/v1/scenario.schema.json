@@ -41,8 +41,15 @@
       "type": "object",
       "description": "点云接收窗口。缺省沿用原型的自适应检查；额外接收宽限以纳秒计，独立于原业务截止与发送端。",
       "properties": {
-        "mode": { "enum": ["adaptive", "hold_to_deadline"] },
+        "mode": {
+          "enum": ["adaptive", "adaptive_low", "adaptive_probe", "hold_to_deadline"],
+          "description": "adaptive_probe 在原有硬截止以内依据实际恢复收益调整软截止。"
+        },
         "extra_ns": { "type": "integer", "minimum": 0, "maximum": 50000000 },
+        "min_collection_ns": {
+          "type": "integer", "minimum": 0, "maximum": 150000000,
+          "description": "低完整度续等的最早软检查，距帧编码释放的纳秒数。完整帧可立即交付，业务硬截止仍有优先权。"
+        },
         "cost_per_ms": {
           "enum": [0.0005, 0.00075, 0.001, 0.0015, 0.002],
           "description": "论文自适应等待的单位时间代价，每毫秒消耗的完整度比例，缺省为 0.001。"
@@ -50,9 +57,15 @@
       },
       "required": ["mode", "extra_ns"],
       "additionalProperties": false,
-      "if": { "properties": { "mode": { "const": "adaptive" } } },
+      "if": { "properties": { "mode": { "enum": ["adaptive", "adaptive_low", "adaptive_probe"] } } },
       "then": { "properties": { "extra_ns": { "const": 0 } } },
-      "else": { "not": { "required": ["cost_per_ms"] } }
+      "else": { "not": { "required": ["cost_per_ms"] } },
+      "allOf": [
+        {
+          "if": { "required": ["min_collection_ns"] },
+          "then": { "properties": { "mode": { "const": "adaptive_low" } } }
+        }
+      ]
     },
     "paper_environment": {
       "type": "string",

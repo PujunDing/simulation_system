@@ -66,6 +66,18 @@
       "minItems": 0,
       "uniqueItems": true
     },
+    "arrivals": {
+      "type": "object",
+      "description": "轻量归档在删除逐包事件之前提取的接收证据。",
+      "properties": {
+        "first_ns": { "$ref": "#/$defs/count" },
+        "before_close_ns": { "anyOf": [{ "$ref": "#/$defs/count" }, { "type": "null" }] },
+        "last_ns": { "$ref": "#/$defs/count" },
+        "after_close_count": { "$ref": "#/$defs/count" }
+      },
+      "required": ["first_ns", "before_close_ns", "last_ns", "after_close_count"],
+      "additionalProperties": false
+    },
     "decode_ready_ns": {
       "anyOf": [
         { "$ref": "#/$defs/count" },

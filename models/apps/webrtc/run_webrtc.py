@@ -200,7 +200,7 @@ def run(scenario_path, out, run_id):
         lines.extend(f"*.{host}.app[0].{key} = {value}" for key,value in params.items())
     ini = out / "webrtc.ini"
     ini.write_text("\n".join(lines)+"\n", encoding="utf-8")
-    argv, env = launch_spec(ini,out,"StereoRTC")
+    argv, env = launch_spec(ini,out,"StereoRTC",run_id=run_id,window=window)
     subprocess.run(argv, cwd=out, env=env, check=True)
     collect_events(out, run_id)
 

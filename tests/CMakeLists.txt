@@ -1,4 +1,4 @@
-find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
 
 # One independent translation unit per public header catches accidental include-order dependencies.
 set(public_headers contracts types media network observation workbench)
@@ -25,6 +25,12 @@ endif()
 # CTest rebuilds these checks so a fresh checkout cannot pass on missing or stale binaries.
 add_test(NAME framework.public-headers
     COMMAND "${CMAKE_COMMAND}" --build "${PROJECT_BINARY_DIR}" --config "$<CONFIG>" --target framework_headers)
+add_executable(vobree_receiver_wait_test EXCLUDE_FROM_ALL vobree/receiver_wait_policy.cpp)
+target_compile_features(vobree_receiver_wait_test PRIVATE cxx_std_17)
+add_custom_target(vobree_receiver_wait_check COMMAND "$<TARGET_FILE:vobree_receiver_wait_test>"
+    DEPENDS vobree_receiver_wait_test VERBATIM)
+add_test(NAME vobree.receiver-wait-policy
+    COMMAND "${CMAKE_COMMAND}" --build "${PROJECT_BINARY_DIR}" --config "$<CONFIG>" --target vobree_receiver_wait_check)
 foreach(group SchemasAndExamples RejectedInputs ScenarioLinks)
     add_test(NAME "framework.${group}"
         COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test_contracts.py" "${group}")

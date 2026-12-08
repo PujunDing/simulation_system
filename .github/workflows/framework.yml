@@ -1,0 +1,28 @@
+name: Framework checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  framework:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install test dependencies
+        run: python -m pip install -r tests/requirements.txt
+      - name: Configure framework
+        run: cmake -S . -B build/ci -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build public interfaces
+        run: cmake --build build/ci --config Release
+      - name: Run framework tests
+        run: ctest --test-dir build/ci -C Release --output-on-failure --no-tests=error

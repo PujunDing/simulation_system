@@ -3,7 +3,7 @@
 
 struct ScenarioChoice {
     QString path, label, group;
-    bool paper=false, preferred=false;
+    bool paper=false;
 };
 QList<ScenarioChoice> scenarioChoices(const QString& root,const QString& business);
 QJsonObject paperReference(const QString& root,const QJsonObject& network);

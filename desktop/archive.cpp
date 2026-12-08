@@ -15,18 +15,22 @@ static QJsonObject parse(const QByteArray& data, const QString& origin) {
     return doc.object();
 }
 QJsonObject readObject(const QString& path) { return parse(readFile(path),path); }
-static QString checked(const QDir& dir, const QJsonObject& ref) {
+static QString checkedPath(const QDir& dir, const QJsonObject& ref) {
     QString name = ref["path"].toString();
     QFileInfo path(dir.filePath(name));
     QString canonical = path.canonicalFilePath();
     if (name.isEmpty() || QDir::isAbsolutePath(name) || canonical.isEmpty() ||
         !canonical.startsWith(QFileInfo(dir.absolutePath()).canonicalFilePath()+"/",Qt::CaseInsensitive))
         fail("归档引用越界或文件不存在  "+name);
+    return canonical;
+}
+static QString checked(const QDir& dir, const QJsonObject& ref) {
+    const auto canonical=checkedPath(dir,ref);
     QFile file(canonical);
     if (!file.open(QIODevice::ReadOnly)) fail(canonical);
     QCryptographicHash hash(QCryptographicHash::Sha256);
     if (!hash.addData(&file) || hash.result().toHex() != ref["sha256"].toString().toLatin1())
-        fail("归档文件 SHA-256 不符  "+name);
+        fail("归档文件 SHA-256 不符  "+ref["path"].toString());
     return canonical;
 }
 template<class Consumer> static void readRows(const QString& name,Consumer consume) {
@@ -37,6 +41,73 @@ template<class Consumer> static void readRows(const QString& name,Consumer consu
         auto data = file.readLine().trimmed();
         if (!data.isEmpty()) consume(parse(data,name+"  行 "+QString::number(++line)));
     }
+}
+void Archive::loadPointPreview(const QString& path) {
+    const auto preview=readObject(path);
+    QHash<qint64,QJsonArray> canonical;
+    QHash<qint64,QJsonObject> canonicalRefs;
+    static const QRegularExpression digest("^[0-9a-f]{64}$");
+    pointDir=QFileInfo(path).absoluteDir();
+    for(const auto& entry:preview["frames"].toArray()) {
+        const auto frame=entry.toObject();
+        const auto source=frame["source_frame_id"].toInteger(-1);
+        if(source<0 || canonical.contains(source) || canonicalRefs.contains(source))
+            fail("点云预览的素材帧编号无效");
+        if(frame.contains("points_ref")) {
+            const auto ref=frame["points_ref"].toObject();
+            const auto name=ref["path"].toString();
+            if(frame.contains("points") || !name.startsWith("point-previews/") || QDir::cleanPath(name)!=name ||
+               name.contains('\\') || name.contains(':') || !digest.match(ref["sha256"].toString()).hasMatch())
+                fail("点云预览分片引用无效");
+            canonicalRefs.insert(source,ref);
+        } else {
+            if(!frame["points"].isArray())fail("点云预览的采样数据无效");
+            canonical.insert(source,frame["points"].toArray());
+        }
+    }
+    if(!preview.contains("aliases")) {
+        points=std::move(canonical);
+        pointRefs=std::move(canonicalRefs);
+        return;
+    }
+    const auto aliases=preview["aliases"];
+    if(!aliases.isArray())fail("点云预览的共享帧映射格式错误");
+    const auto rows=aliases.toArray();
+    for(const auto& entry:rows) {
+        const auto pair=entry.toArray();
+        if(pair.size()!=2)fail("点云预览的共享帧映射格式错误");
+        const auto source=pair[0].toInteger(-1);
+        const auto origin=pair[1].toInteger(-1);
+        if(source<0 || points.contains(source) || pointRefs.contains(source))
+            fail("点云预览的共享帧映射无效");
+        if(canonical.contains(origin))points.insert(source,canonical.value(origin));
+        else if(canonicalRefs.contains(origin))pointRefs.insert(source,canonicalRefs.value(origin));
+        else fail("点云预览的共享帧映射无效");
+    }
+}
+QJsonArray Archive::previewPoints(qint64 source) const {
+    const auto ref=pointRefs.constFind(source);
+    if(ref==pointRefs.cend())return points.value(source);
+    const auto hash=(*ref)["sha256"].toString();
+    const auto key=(*ref)["path"].toString()+'\n'+hash;
+    for(const auto& entry:pointCache)if(entry.first==key)return entry.second;
+
+    QJsonArray samples;
+    try {
+        const auto path=checkedPath(pointDir,*ref);
+        const auto bytes=readFile(path);
+        if(QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex()!=hash.toLatin1())
+            fail("点云预览分片 SHA-256 不符  "+path);
+        const auto doc=QJsonDocument::fromJson(bytes);
+        if(!doc.isArray())fail("点云预览分片 JSON 格式错误  "+path);
+        samples=doc.array();
+    } catch(const std::runtime_error& e) {
+        qWarning().noquote()<<QString::fromUtf8(e.what());
+    }
+    constexpr qsizetype cachedFrames=4;
+    if(pointCache.size()==cachedFrames)pointCache.removeFirst();
+    pointCache.append({key,samples});
+    return samples;
 }
 Archive Archive::load(const QString& name) {
     Archive a;
@@ -54,22 +125,19 @@ Archive Archive::load(const QString& name) {
     a.launchScenario=files.contains("worker_scenario") ? artifact("worker_scenario") : snapshot;
     auto win=a.scenario["window"].toObject();
     a.endNs=win["end_ns"].toInteger()+win["follow_up_ns"].toInteger();
-    auto media=readObject(artifact("media_manifest"));
-    a.asset=media["asset_id"].toString();
-    a.codec=media["codec"].toString();
-    if(a.cloud()) {
-        for (const auto& entry:media["frames"].toArray()) {
-            auto f=entry.toObject();
-            a.sourceGroupCounts.insert(f["source_frame_id"].toInteger(),f["units"].toArray().size());
-        }
-    }
-    a.width=media["encoded_width_px"].toInteger();
-    a.height=media["encoded_height_px"].toInteger();
+    a.loadMediaAssets(dir,files);
     readRows(artifact("queue_stats"),[&](auto o){a.queues.append(o);});
     readRows(artifact("frames"),[&](auto o){a.frames.append(o);});
     QSet<qint64> closed;
     QHash<qint64,qint64> sourceByTx;
-    for(auto f:a.frames)sourceByTx.insert(f["tx_frame_id"].toInteger(),f["source_frame_id"].toInteger());
+    for(const auto& f:a.frames) {
+        const auto tx=f["tx_frame_id"].toInteger();
+        sourceByTx.insert(tx,f["source_frame_id"].toInteger());
+        const auto detail=f["arrivals"].toObject();
+        if(!detail.isEmpty())
+            a.arrivals.insert(tx,{detail["first_ns"].toInteger(-1),detail["before_close_ns"].toInteger(-1),
+                                  detail["last_ns"].toInteger(-1),detail["after_close_count"].toInteger()});
+    }
     readRows(artifact("events"),[&](auto o){
         auto kind=o["event_type"].toString();
         auto d=o["details"].toObject();
@@ -131,6 +199,13 @@ Archive Archive::load(const QString& name) {
             }
         }
     }
+    if (files.contains("network_activity")) {
+        try {
+            a.networkActivity.read(artifact("network_activity"), a.id, a.endNs, false);
+        } catch (const std::exception&) {
+            a.networkActivity = {};
+        }
+    }
     if (files.contains("network_queue") && a.endNs>0) {
         QFile trace(artifact("network_queue"));
         if (!trace.open(QIODevice::ReadOnly)) fail(trace.fileName());
@@ -143,13 +218,29 @@ Archive Archive::load(const QString& name) {
                 a.backgroundBins.insert(std::clamp<int>(512.*r.value(stamp).toLongLong()/a.endNs,0,511));
         }
     }
-    if (files.contains("preview_points")) {
-        for (const auto& entry: readObject(artifact("preview_points"))["frames"].toArray()) {
-            auto o=entry.toObject(); a.points.insert(o["source_frame_id"].toInteger(),o["points"].toArray());
+    if (!files.contains("network_queue") && a.endNs > 0) {
+        for (const auto& window : a.networkActivity.windows())
+            if (window.background)
+                a.backgroundBins.insert(std::clamp<int>(512. * window.startNs / a.endNs, 0, 511));
+    }
+    return a;
+}
+QJsonObject Archive::loadMediaAssets(const QDir& dir, const QJsonObject& refs) {
+    const auto artifact = [&](const QString& key){return checked(dir,refs[key].toObject());};
+    auto media=readObject(artifact("media_manifest"));
+    asset=media["asset_id"].toString();
+    codec=media["codec"].toString();
+    width=media["encoded_width_px"].toInteger();
+    height=media["encoded_height_px"].toInteger();
+    if(cloud()) {
+        for (const auto& entry:media["frames"].toArray()) {
+            const auto frame=entry.toObject();
+            sourceGroupCounts.insert(frame["source_frame_id"].toInteger(),frame["units"].toArray().size());
         }
     }
-    if (files.contains("stereo_preview")) a.loadStereoPreview(artifact("stereo_preview"));
-    return a;
+    if(refs.contains("preview_points"))loadPointPreview(artifact("preview_points"));
+    if(refs.contains("stereo_preview"))loadStereoPreview(artifact("stereo_preview"));
+    return media;
 }
 void Archive::loadStereoPreview(const QString& path) {
     auto index=readObject(path);

@@ -17,6 +17,28 @@ inline QString cupertinoStyle() {
             background-color: #EDEDF1; border: 1px solid transparent;
             border-radius: 8px; padding: 4px 9px; min-height: 20px;
         }
+        QSpinBox, QDoubleSpinBox { padding-right: 60px; }
+        QSpinBox::up-button, QSpinBox::down-button,
+        QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {
+            subcontrol-origin: border; subcontrol-position: center right;
+            position: relative; width: 24px; height: 22px;
+            background-color: #FAFAFC; border: none;
+        }
+        QSpinBox::up-button, QDoubleSpinBox::up-button {
+            right: 4px; border-top-right-radius: 6px; border-bottom-right-radius: 6px;
+        }
+        QSpinBox::down-button, QDoubleSpinBox::down-button {
+            right: 28px; border-top-left-radius: 6px; border-bottom-left-radius: 6px;
+            border-right: 1px solid #D9D9DF;
+        }
+        QSpinBox::up-button:hover, QSpinBox::down-button:hover,
+        QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover { background-color: #EEEFF2; }
+        QSpinBox::up-button:pressed, QSpinBox::down-button:pressed,
+        QDoubleSpinBox::up-button:pressed, QDoubleSpinBox::down-button:pressed { background-color: #E1E2E7; }
+        QSpinBox::up-button:off, QSpinBox::down-button:off,
+        QDoubleSpinBox::up-button:off, QDoubleSpinBox::down-button:off { background-color: #F1F1F4; }
+        QSpinBox::up-arrow, QDoubleSpinBox::up-arrow { image: url(:/workbench/icons/plus.svg); width: 12px; height: 12px; }
+        QSpinBox::down-arrow, QDoubleSpinBox::down-arrow { image: url(:/workbench/icons/minus.svg); width: 12px; height: 12px; }
         QPushButton:hover, QComboBox:hover { background: #E3E3E9; }
         QPushButton:pressed { background: #D5D5DC; }
         QPushButton:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus { border-color: #007AFF; }

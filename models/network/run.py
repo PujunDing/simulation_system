@@ -28,7 +28,8 @@ def build_module(folder):
     # INET 4.7 does not export two non-template ModuleMixin display helpers on Windows.
     sources.append(INET / "src/inet/common/ModuleMixin.cc")
     digest = hashlib.sha256()
-    for path in [Path(__file__), *sources, *sorted(folder.glob("*.h")), *sorted((ROOT/"include/sim").glob("*.hpp"))]:
+    for path in [Path(__file__), *sources, *sorted(folder.glob("*.h")),
+                 *sorted((ROOT/"models/apps").glob("*.h")), *sorted((ROOT/"include/sim").glob("*.hpp"))]:
         digest.update(path.read_bytes())
     digest.update(str((OMNET.resolve(), INET.resolve(), (INET/"src/libINET.dll").stat().st_mtime_ns)).encode())
     library = BUILD / f"lib{folder.name}-{digest.hexdigest()[:16]}.dll"
@@ -51,7 +52,7 @@ def build_module(folder):
     return library
 
 
-def launch_spec(ini, out, config="General"):
+def launch_spec(ini, out, config="General", *, run_id=None, window=None):
     ini = Path(ini).resolve(strict=True)
     out = Path(out).resolve()
     directories = [CORE, *APP_DIRS]
@@ -65,7 +66,13 @@ def launch_spec(ini, out, config="General"):
     argv.extend(["-f", ini.as_posix(), "-c", config, "--cmdenv-interactive=false",
                  "--output-scalar-file="+(out/"native.sca").as_posix(),
                  "--output-vector-file="+(out/"native.vec").as_posix()])
-    return [str(arg) for arg in argv], environment()
+    env = environment()
+    if window is not None:
+        start, end, follow_up = (window[key] for key in ("start_ns", "end_ns", "follow_up_ns"))
+        env["SIM_NETWORK_OBSERVATION"] = f"{run_id} {start} {end} {end + follow_up}"
+        if env.get("SIM_WORKBENCH_COMPACT") == "1":
+            argv.append("--**.vector-recording=false")
+    return [str(arg) for arg in argv], env
 
 
 def main():

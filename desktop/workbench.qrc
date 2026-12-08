@@ -1,5 +1,12 @@
 <RCC>
   <qresource prefix="/workbench">
     <file>chevron.svg</file>
+    <file>icons/app.png</file>
+    <file>icons/minus.svg</file>
+    <file>icons/plus.svg</file>
+    <file>icons/network-capture.png</file>
+    <file>icons/network-router.png</file>
+    <file>icons/network-cloud.png</file>
+    <file>icons/network-headset.png</file>
   </qresource>
 </RCC>

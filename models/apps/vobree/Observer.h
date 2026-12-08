@@ -19,6 +19,10 @@ struct Observer {
     int transitCount=0, highReports=0, lowReports=0;
     std::deque<std::pair<double,double>> intervalMinima;
     bool drain=false;
+    bool rebaseDelayFloor=false;
+    bool corroborateDrain=false;
+    int delayFloorRebases=0;
+    std::deque<double> candidateFloors;
 
     // Remember the last observed service level during congestion; both the estimate
     // and upward probing are based exclusively on already-received media reports.
@@ -46,18 +50,44 @@ struct Observer {
     }
 
     void guardTarget(double now) {
-        if(transitCount==0)return;
+        if(transitCount==0){candidateFloors.clear();return;}
         while(!intervalMinima.empty() && now-intervalMinima.front().first>30000.)
             intervalMinima.pop_front();
         intervalMinima.emplace_back(now,transitMin);
         double baseline=transitMin;
         for(const auto& item:intervalMinima) baseline=std::min(baseline,item.second);
-        const double queued=transitSum/transitCount-baseline;
+        const double meanTransit=transitSum/transitCount;
+        const double localSpread=meanTransit-transitMin;
+        double queued=meanTransit-baseline;
+        const bool alreadyDraining=drain;
         highReports=queued>=12. ? highReports+1 : 0;
         lowReports=queued<=6. ? lowReports+1 : 0;
         if(highReports>=2) drain=true;
         if(lowReports>=2) drain=false;
-        if(drain && rate>0.) target=std::max(50.,std::min(target,.94*rate));
+        // An old minimum can belong to a faster propagation state. During a
+        // drain, wait for multiple low-loss reports with little local spread and
+        // a flat delay trend before dropping that stale reference.
+        if(rebaseDelayFloor && drain && transitMin-baseline>=10. && localSpread<=4. &&
+                std::abs(trend)<=.20 && loss<.10) {
+            candidateFloors.push_back(transitMin);
+            if(candidateFloors.size()>4)candidateFloors.pop_front();
+            const auto bounds=std::minmax_element(candidateFloors.begin(),candidateFloors.end());
+            // An entire stable window is required. Small pairwise changes can
+            // accumulate over several reports when a real queue is growing.
+            if(candidateFloors.size()==4 && *bounds.second-*bounds.first<=4.) {
+                intervalMinima.clear();
+                intervalMinima.emplace_back(now,transitMin);
+                queued=localSpread;
+                drain=false;
+                highReports=lowReports=0;
+                candidateFloors.clear();
+                ++delayFloorRebases;
+            }
+        }else candidateFloors.clear();
+        const bool freshCongestion=queued>=12. &&
+            (trend>.50 || (trend>.20 && localSpread>=6.) || (trend>.08 && loss>=.10));
+        if(drain && rate>0. && (!corroborateDrain || !alreadyDraining || freshCongestion))
+            target=std::max(50.,std::min(target,.94*rate));
         updateRecovery(now,queued);
         transitMin=std::numeric_limits<double>::infinity(); transitSum=0.; transitCount=0;
     }

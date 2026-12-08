@@ -35,8 +35,7 @@ class NativeReceiver(unittest.TestCase):
     def test_controlled_loss_selective_recovery_and_return_feedback(self):
         BUILD.mkdir(exist_ok=True,parents=True)
         sc=read(CFG/"scenario.json")
-        media=read(CFG/"media.json")
-        media.pop("region_map",None)
+        media=read(ROOT/"contracts/examples/trace/point-cloud.json")
         media.update(provenance="synthetic_trace",asset_id="known-two-group-load",payload_mode="trace_only",frames=[])
         for i in range(2):
             generated=i*100000000

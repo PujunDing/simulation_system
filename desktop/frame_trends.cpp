@@ -42,7 +42,7 @@ FrameTrendView::FrameTrendView(QWidget *parent):QWidget(parent) {
     setToolTip("帧时延从首个源包发出计至接收端交付。完整度是交付源字节占原帧的比例。横轴按各帧关闭时刻排列。");
     setMouseTracking(true);
     setFocusPolicy(Qt::StrongFocus);
-    setMinimumHeight(230);
+    setMinimumHeight(178);
     refresh();
 }
 
@@ -75,6 +75,10 @@ void FrameTrendView::setComparisonScale(qint64 durationNs,double latencyMs) {
 FrameTrendView::Layout FrameTrendView::chartLayout() const {
     const qreal cardHeight=(height()-82.)/2.;
     const auto plotWidth=std::max(1.,width()-78.);
+    if(height()<270) {
+        const qreal plotHeight=std::max(10.,(height()-143.)/2.);
+        return {{58,48,plotWidth,plotHeight},{58,97+plotHeight,plotWidth,plotHeight}};
+    }
     return {{58,65,plotWidth,cardHeight-56},{58,75+cardHeight,plotWidth,cardHeight-56}};
 }
 
@@ -130,6 +134,7 @@ void FrameTrendView::paintEvent(QPaintEvent *) {
         return;
     }
     const auto layout=chartLayout();
+    const bool compact=height()<270;
     const auto index=selected();
     const auto* current=index<0?nullptr:&samples[index];
     const qint64 lineTime=hover>=0?current->timeNs:cursorNs;
@@ -141,7 +146,7 @@ void FrameTrendView::paintEvent(QPaintEvent *) {
     const QString context=current
         ? QString("源帧 %1  ·  关闭于 %2 ms").arg(current->sourceId).arg(current->timeNs/1.e6,0,'f',1)
         : QString("等待第一帧关闭");
-    draw.drawText(QRectF(12,3,width()-24,24),Qt::AlignLeft|Qt::AlignVCenter,context);
+    draw.drawText(QRectF(12,compact?0:3,width()-24,compact?20:24),Qt::AlignLeft|Qt::AlignVCenter,context);
     if(current && current->late && width()>=310) {
         draw.setPen(amber);
         draw.drawText(QRectF(12,3,width()-24,24),Qt::AlignRight|Qt::AlignVCenter,"原截止后交付");
@@ -150,7 +155,7 @@ void FrameTrendView::paintEvent(QPaintEvent *) {
     using Measure=std::optional<double> FrameMetricSample::*;
     const auto paintPlot=[&](const QRectF& plot,const QString& title,const QString& unit,
                             const QColor& color,double high,Measure measure) {
-        const QRectF card(2,plot.top()-35,width()-4,plot.height()+55);
+        const QRectF card(2,plot.top()-(compact?25:35),width()-4,plot.height()+(compact?37:55));
         const auto baseFont=draw.font();
         draw.setPen(Qt::NoPen);
         draw.setBrush(surface);
@@ -160,9 +165,11 @@ void FrameTrendView::paintEvent(QPaintEvent *) {
         QFont titleFont=baseFont;
         titleFont.setWeight(QFont::DemiBold);
         draw.setFont(titleFont);
-        draw.drawText(QRectF(15,card.top()+6,card.width()-26,24),Qt::AlignLeft|Qt::AlignVCenter,title);
+        const auto titleY=card.top()+(compact?2:6);
+        const auto titleHeight=compact?19:24;
+        draw.drawText(QRectF(15,titleY,card.width()-26,titleHeight),Qt::AlignLeft|Qt::AlignVCenter,title);
         draw.setPen(color);
-        draw.drawText(QRectF(14,card.top()+6,card.width()-26,24),Qt::AlignRight|Qt::AlignVCenter,
+        draw.drawText(QRectF(14,titleY,card.width()-26,titleHeight),Qt::AlignRight|Qt::AlignVCenter,
                       current?valueText(current->*measure,unit):QString("—"));
         draw.setFont(baseFont);
 
@@ -222,10 +229,10 @@ void FrameTrendView::paintEvent(QPaintEvent *) {
     draw.setPen(muted);
     for(qint64 tick=0;tick<=endNs;tick+=tickNs) {
         const qreal x=pixel(tick,axis);
-        draw.drawText(QRectF(x-33,axis.bottom()+21,66,17),Qt::AlignCenter,
+        draw.drawText(QRectF(x-33,axis.bottom()+(compact?13:21),66,17),Qt::AlignCenter,
                       QString::number(tick/unitNs,'g',6));
     }
-    draw.drawText(QRectF(axis.left(),axis.bottom()+40,axis.width(),19),Qt::AlignCenter,
+    draw.drawText(QRectF(axis.left(),axis.bottom()+(compact?29:40),axis.width(),19),Qt::AlignCenter,
                   seconds?"帧关闭时刻（s）":"帧关闭时刻（ms）");
 }
 

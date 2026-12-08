@@ -2,12 +2,14 @@
 import csv
 import json
 from collections import defaultdict
+from contextlib import nullcontext
 from pathlib import Path
 
 from runner.environments import CATALOG
 from runner.store import read_json, seal, validate_schema, write_rows
 
 MEDIA = {"source", "metadata", "repair", "retransmission"}
+PLAYBACK_EVENTS = {"frame_generated", "frame_delivered", "frame_closed", "unit_recovered", "display_slot"}
 
 
 def network_condition(scenario):
@@ -130,7 +132,21 @@ def queue_statistics(path, run_id, business, start, end):
     return list(groups.values())
 
 
-def summarize_native(directory, scenario, media, run_id, queue_path, *, on_progress=None):
+def compact_queue_statistics(path, run_id, business, start, end):
+    labels = ("direction", "node", "interface", "queue_class", "traffic")
+    with Path(path).open(encoding="ascii", newline="") as stream:
+        records = []
+        for raw in csv.DictReader(stream):
+            row = {key: raw.pop(key) for key in labels}
+            counters = {key: int(value) for key, value in raw.items()}
+            wait = measure(counters.pop("wait_sum_ns") / 1e6, counters.pop("wait_count"))
+            records.append(dict(schema_version="1.0", provenance="simulation", run_id=run_id,
+                                business=business, window={"start_ns": start, "end_ns": end},
+                                **row, **counters, mean_wait_ms=wait))
+        return records
+
+
+def summarize_native(directory, scenario, media, run_id, queue_path, *, on_progress=None, compact=False):
     """Read the actual run once. Only source-frame identity and deadlines are taken from the input."""
     start, end, tail = (scenario["window"][n] for n in ("start_ns","end_ns","follow_up_ns"))
     if end <= start:
@@ -143,7 +159,9 @@ def summarize_native(directory, scenario, media, run_id, queue_path, *, on_progr
     delivered_bytes, received_bytes, previous_time, previous_seq = 0, 0, -1, -1
     rows, closed, recovered = {}, set(), defaultdict(set)
     slots, previous_display, shown = [], None, set()
-    with (directory/"events.ndjson").open(encoding="utf-8-sig") as stream:
+    source_events = directory / ("native/events.ndjson" if compact else "events.ndjson")
+    playback = (directory/"events.ndjson").open("w", encoding="utf-8", newline="\n") if compact else nullcontext()
+    with playback as retained, source_events.open(encoding="utf-8-sig") as stream:
         for line_number, line in enumerate(stream, 1):
             event = json.loads(line)
             if on_progress and line_number % 512 == 1:
@@ -154,6 +172,8 @@ def summarize_native(directory, scenario, media, run_id, queue_path, *, on_progr
                 raise ValueError(f"事件来源或顺序错误，行 {line_number}")
             previous_time, previous_seq = t, seq
             details, tx = event["details"], event.get("tx_frame_id")
+            if retained and kind in PLAYBACK_EVENTS:
+                retained.write(line)
             if kind == "frame_generated":
                 if tx in rows:
                     raise ValueError(f"重复投放编号 {tx}")
@@ -187,6 +207,17 @@ def summarize_native(directory, scenario, media, run_id, queue_path, *, on_progr
             elif kind == "packet_received":
                 if event["direction"] == direction and details["role"] in MEDIA and start <= t < end:
                     received_bytes += details["ip_bytes"]
+                if compact and cloud and event["direction"] == direction and details["role"] in MEDIA and t <= end + tail:
+                    row = rows[tx]
+                    if row["source_frame_id"] != event["source_frame_id"]:
+                        raise ValueError(f"接收分组与归档源帧关联不一致 {tx}")
+                    arrival = row.setdefault("arrivals", {"first_ns": t, "before_close_ns": None,
+                                                          "last_ns": t, "after_close_count": 0})
+                    arrival["last_ns"] = t
+                    if tx in closed:
+                        arrival["after_close_count"] += 1
+                    else:
+                        arrival["before_close_ns"] = t
             elif tx is not None and kind in {"frame_released","packet_sent","frame_closed","unit_recovered","frame_delivered","decode_ready"}:
                 row = rows[tx]
                 if row["source_frame_id"] != event["source_frame_id"]:
@@ -244,7 +275,8 @@ def summarize_native(directory, scenario, media, run_id, queue_path, *, on_progr
                        zip(slots, slots[1:]+[(end,"end")]) if state=="repeat")
         stats["stereo_video"] = {"on_time_new_display_pct": measure(timely*100,len(eligible)),
                                  "new_display_fps":new*1e9/(end-start), "repeat_duration_ms":repeated/1e6}
-    queues = queue_statistics(queue_path, run_id, business, start, end)
+    aggregate = compact_queue_statistics if compact else queue_statistics
+    queues = aggregate(queue_path, run_id, business, start, end)
     write_rows(directory/"frames.ndjson", frames, "frame-record")
     write_rows(directory/"queue-stats.ndjson", queues, "queue-stats")
     seal(directory/"summary.json", stats, "summary")

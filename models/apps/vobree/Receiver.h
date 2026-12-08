@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <iterator>
 #include <limits>
 #include <map>
 #include <set>
@@ -106,6 +107,74 @@ struct WaitDecision {
     bool extend = false;
     int historyHorizons = 0, fallbackHorizons = 0;
 };
+// One extra soft-check step when recovery is incomplete and the receiver has
+// evidence of progress. now and hard use the receiver's millisecond clock.
+inline bool extendLowCompleteness(const RxFrame& f,double now,double target=.8) {
+    if(now>=f.hard || f.bytes<=0)return false;
+    if(f.observed(now)[2]>=target)return false;
+    // Symbols may arrive before the frame description. Keep their evidence
+    // available even when the frame has not yet exposed any recoverable bytes.
+    const auto firstFuture=std::upper_bound(f.innovativeTimes.begin(),f.innovativeTimes.end(),now);
+    if(firstFuture!=f.innovativeTimes.begin() && *std::prev(firstFuture)>now-15.)return true;
+    const double next=std::min(f.hard,now+5.);
+    return std::any_of(f.groups.begin(),f.groups.end(),[&](const auto& group){
+        const double ready=group.ready(f.meta);
+        return ready>now && ready<=next;
+    });
+}
+enum class ProbeTrigger { sufficient, progress, history, explore, stalled, deadline };
+
+// One receiver owns this controller for the lifetime of the session. Release,
+// first arrival, checks and the hard deadline use the shared simulation clock.
+class DeadlineProbe {
+public:
+    static constexpr double stepMs = 5.;
+
+    double firstCheck(double release, double first, double hard) {
+        const double arrivalAge = std::max(0., first-release);
+        if(!std::isfinite(referenceArrivalMs))referenceArrivalMs=arrivalAge;
+        const double correction = std::clamp(arrivalAge-referenceArrivalMs, -10., 10.);
+        referenceArrivalMs += (arrivalAge-referenceArrivalMs)/8.;
+        const double check = release+std::max(100., budget+correction);
+        return std::min(hard, std::max(first, check));
+    }
+
+    ProbeTrigger check(const RxFrame& frame, double now, bool estimatedGain) {
+        constexpr double target = .95;
+        if(now>=frame.hard)return ProbeTrigger::deadline;
+        if(frame.observed(now)[2]>=target)return ProbeTrigger::sufficient;
+        if(extendLowCompleteness(frame,now,target))return ProbeTrigger::progress;
+        if(estimatedGain)return ProbeTrigger::history;
+        if(cooldown>0)return ProbeTrigger::stalled;
+        cooldown=8;
+        return ProbeTrigger::explore;
+    }
+
+    // Count only bytes actually recovered during the extra wait. A cost of
+    // 0.001 per ms requires 0.5% of a source frame for a 5 ms trial.
+    void closed(bool hadInput, double extraMs, int bytesGained, int sourceBytes, double cost) {
+        if(cooldown>0)--cooldown;
+        if(!hadInput)return;
+        if(extraMs>0. && bytesGained>sourceBytes*cost*extraMs){
+            budget=std::min(145., budget+stepMs);
+            quietFrames=0;
+        }else if(++quietFrames==4){
+            const double remaining=.75*(budget-minimumBudget);
+            budget=minimumBudget+(remaining<.25 ? 0. : remaining);
+            quietFrames=0;
+        }
+    }
+
+    double budgetMs() const {return budget;}
+
+private:
+    static constexpr double minimumBudget = 105.;
+    double budget = 120.;
+    double referenceArrivalMs = never;
+    int cooldown = 0;
+    int quietFrames = 0;
+};
+
 inline WaitDecision assessWait(const RxFrame& f,const std::vector<RxFrame*>& history,
                                const std::map<double,double>& reports,double now,double costPerMs = .001) {
     WaitDecision decision;

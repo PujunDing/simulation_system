@@ -1,6 +1,7 @@
 #pragma once
 #include <QtCore>
 #include <QtGui>
+#include "network_activity.h"
 
 struct DisplayState {
     qint64 tx = -1, source = -1;
@@ -34,6 +35,7 @@ public:
     QList<QPair<qint64,QString>> marks;
     QSet<int> backgroundBins;
     QJsonObject summary;
+    NetworkActivity networkActivity;
     QHash<qint64,QJsonArray> points;
     QHash<qint64,qsizetype> sourceGroupCounts;
     QHash<qint64,ArrivalEvidence> arrivals;
@@ -42,9 +44,18 @@ public:
     QString eyeSource;
     static Archive load(const QString& filename);
     void loadStereoPreview(const QString& filename);
+    // Return local preview samples for a frame, reading at most one chunk on a cache miss.
+    QJsonArray previewPoints(qint64 source) const;
+    bool hasPointPreview() const { return !points.isEmpty() || !pointRefs.isEmpty(); }
     DisplayState at(qint64 time) const;
     bool cloud() const { return business == "vobree_uplink"; }
 private:
+    friend class LiveArchive;
+    QJsonObject loadMediaAssets(const QDir& directory, const QJsonObject& refs);
+    void loadPointPreview(const QString& path);
+    QDir pointDir;
+    QHash<qint64,QJsonObject> pointRefs;
+    mutable QList<QPair<QString,QJsonArray>> pointCache;
     struct Event { qint64 t, tx, source, unit; QString kind; };
     QList<Event> events;
 };

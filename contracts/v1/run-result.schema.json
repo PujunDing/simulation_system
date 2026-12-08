@@ -76,6 +76,7 @@
       "type": "string",
       "minLength": 1
     },
+    "recording_profile": { "enum": ["full", "compact"] },
     "artifacts": {
       "type": "object",
       "properties": {
@@ -85,7 +86,9 @@
         "endpoint_config": { "$ref": "#/$defs/fileRef" },
         "network_queue": { "$ref": "#/$defs/fileRef" },
         "link_frames": { "$ref": "#/$defs/fileRef" },
+        "network_activity": { "$ref": "#/$defs/fileRef" },
         "wait_trace": { "$ref": "#/$defs/fileRef" },
+        "live_trace": { "$ref": "#/$defs/fileRef" },
         "region_map": { "$ref": "#/$defs/fileRef" },
         "preview_points": { "$ref": "#/$defs/fileRef" },
         "stereo_preview": { "$ref": "#/$defs/fileRef" },
@@ -140,14 +143,16 @@
             "required": [
               "events",
               "scalars",
-              "vectors",
-              "vector_index",
               "frames",
               "queue_stats",
               "summary"
             ]
           }
         },
+        "if": {
+          "not": { "required": ["recording_profile"], "properties": { "recording_profile": { "const": "compact" } } }
+        },
+        "then": { "properties": { "artifacts": { "required": ["vectors", "vector_index"] } } },
         "not": {
           "required": [
             "failure_reason"

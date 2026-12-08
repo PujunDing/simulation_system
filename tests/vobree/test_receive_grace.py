@@ -38,6 +38,19 @@ def store_media(config, media):
 
 
 class ReceiveGrace(unittest.TestCase):
+    def test_low_completeness_mode_uses_original_hard_deadline(self):
+        sys.path.insert(0, str(ROOT))
+        from runner.run import adjusted_scenario
+        config = json.loads(BASE.read_bytes())
+        guarded = adjusted_scenario(config, None, "adaptive_low", wait_cost_per_ms=.00075)
+        self.assertEqual(guarded["receiver_wait"],
+                         dict(mode="adaptive_low", extra_ns=0, cost_per_ms=.00075))
+        self.assertEqual(guarded["network"], config["network"])
+        self.assertEqual(guarded["window"], config["window"])
+        self.assertEqual(guarded["media_manifest"], config["media_manifest"])
+        with self.assertRaisesRegex(ValueError, "receiver_wait"):
+            adjusted_scenario(config, None, "adaptive_low", receive_grace_ms=1)
+
     def test_holding_incomplete_frames_in_the_mid280_prefix(self):
         config = json.loads(BASE.read_bytes())
         normal = run("mid280-adaptive", config)
@@ -63,6 +76,26 @@ class ReceiveGrace(unittest.TestCase):
                 self.assertEqual(select(normal, kind, i), select(held, kind, i))
                 self.assertEqual(select(normal, kind, i), select(extended, kind, i))
         self.assertGreater(prolonged, 0)
+
+    def test_budgeted_soft_deadline_keeps_partial_frame_open(self):
+        sys.path.insert(0, str(ROOT))
+        from runner.run import adjusted_scenario
+
+        config = json.loads(BASE.read_bytes())
+        media = json.loads((ROOT / config["media_manifest"]["path"]).read_bytes())
+        config["receiver_wait"] = dict(mode="adaptive_low", extra_ns=0, min_collection_ns=120000000)
+        candidate = adjusted_scenario(config, None, wait_cost_per_ms=.00075)
+        self.assertEqual(candidate["receiver_wait"]["min_collection_ns"], 120000000)
+        held = run("mid280-budgeted-soft", candidate)
+        partial = 0
+        for i, frame in enumerate(media["frames"]):
+            time_ns, close = select(held, "frame_closed", i)[0]
+            if close["reason"] != "complete":
+                earliest = min(frame["release_ns"] + 120000000, frame["hard_deadline_ns"])
+                self.assertGreaterEqual(time_ns, earliest)
+                self.assertLessEqual(time_ns, frame["hard_deadline_ns"])
+                partial += 1
+        self.assertGreater(partial, 0)
 
     def test_only_receiver_limit_moves_and_late_group_is_observed(self):
         BUILD.mkdir(exist_ok=True, parents=True)

@@ -1,6 +1,7 @@
 // Stereo AU adapter for the Holo RTC experiment wire format and pacing/NACK model.
 #include "StereoSender.h"
 #include "GccAdapter.h"
+#include "../LiveObservation.h"
 #include <memory>
 #include "inet/applications/base/ApplicationBase.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -53,6 +54,7 @@ class StereoRtcApp : public ApplicationBase, public UdpSocket::ICallback {
     std::ofstream log;
     cOutVector arrivalBytes;
     bool mediaSender = false, paceScheduled = false, decoding = false;
+    bool live = false;
     int shown = -1;
     unsigned highest = 0;
     int64_t serial = 0, end = 0, sourceEnd = 0, decodeStart = 0;
@@ -73,6 +75,8 @@ class StereoRtcApp : public ApplicationBase, public UdpSocket::ICallback {
         log << now() << '\t' << getSimulation()->getEventNumber() << '\t' << type << '\t'
             << f << '\t' << (f < 0 ? -1 : frames.at(f).source) << '\t' << direction << '\t'
             << packetName << '\t' << details << '\n';
+        if (live && live_preview::isMilestone(type))
+            live_preview::publish(*this, type, f, f < 0 ? -1 : frames.at(f).source, details);
     }
     void readPlan() {
         std::ifstream input(std::filesystem::u8path(par("plan").stdstringValue()));
@@ -120,6 +124,8 @@ class StereoRtcApp : public ApplicationBase, public UdpSocket::ICallback {
         pkt->insertAtBack(makeShared<BytesChunk>(data));
         pkt->addTag<DscpReq>()->setDifferentiatedServicesCodePoint(dscp);
         packetRecord(true, name, dscp, role, f, data.size(), body, original);
+        if (live && std::string_view(role) == "source")
+            live_preview::publish(*this, "source_offer", f, frames.at(f).source, name);
         socket.sendTo(pkt, peer, par("port"));
     }
     void applyStep(sim::Result<sim::SenderStep> outcome) {
@@ -143,7 +149,7 @@ class StereoRtcApp : public ApplicationBase, public UdpSocket::ICallback {
             auto name = std::string(f.high ? "high_media-" : "ordinary_media-") + std::to_string(packet.id.value);
             sendBytes(holo_baseline::encodeRtc(m),name,frag.retransmits ? "retransmission" : "source",frame,
                       m.body.size(),packet.requested_dscp,m.seq);
-            if (gccEnabled) {
+            if (gccJournal.is_open()) {
                 gccJournal<<now()<<','<<(frag.retransmits?"retransmission":"source")<<','<<packet.id.value
                           <<','<<static_cast<int64_t>(transport->rateBps())<<','<<transport->nextPacedSendNs()-now()<<'\n';
             }
@@ -188,7 +194,7 @@ class StereoRtcApp : public ApplicationBase, public UdpSocket::ICallback {
         if (!originalArrivals.empty()) holo_baseline::rtc_wire_detail::put(report.body,lastMediaArrivalNs,8);
         const int64_t id=(int64_t{4}<<40)+ ++serial;
         sendBytes(holo_baseline::encodeRtc(report),"feedback-"+std::to_string(id),"feedback",-1,0,0);
-        gccJournal<<now()<<",reported,"<<id<<','<<report.rateBps<<','<<originalArrivals.size()<<'\n';
+        if (gccJournal.is_open()) gccJournal<<now()<<",reported,"<<id<<','<<report.rateBps<<','<<originalArrivals.size()<<'\n';
         gccRate.record(report.rateBps);
         timer(ReportBandwidth,now()+duration("feedbackInterval"));
     }
@@ -327,6 +333,7 @@ class StereoRtcApp : public ApplicationBase, public UdpSocket::ICallback {
     void initialize(int stage) override {
         ApplicationBase::initialize(stage);
         if (stage != INITSTAGE_LOCAL) return;
+        live = live_preview::enabled();
         mediaSender = par("mediaSender").boolValue();
         end = duration("sessionEnd");
         sourceEnd = duration("sourceEnd");
@@ -335,9 +342,11 @@ class StereoRtcApp : public ApplicationBase, public UdpSocket::ICallback {
         const double minimum=gccEnabled?par("minimumRate").doubleValue():0.;
         const double maximum=gccEnabled?par("maximumRate").doubleValue():0.;
         if (gccEnabled) {
-            gccJournal.open(mediaSender?"rtc-gcc-sender.csv":"rtc-gcc-receiver.csv");
-            if (!gccJournal) throw cRuntimeError("Cannot create GCC control journal");
-            gccJournal<<"time_ns,event,id,rate_bps,"<<(mediaSender?"spacing_ns":"unique_originals")<<'\n';
+            if (!live_preview::compactRecording()) {
+                gccJournal.open(mediaSender?"rtc-gcc-sender.csv":"rtc-gcc-receiver.csv");
+                if (!gccJournal) throw cRuntimeError("Cannot create GCC control journal");
+                gccJournal<<"time_ns,event,id,rate_bps,"<<(mediaSender?"spacing_ns":"unique_originals")<<'\n';
+            }
             gccRate.setName(mediaSender?"gccAppliedBps":"gccEstimatedBps");
             if (!mediaSender) estimator=std::make_unique<holo_baseline::GccAdapter>(minimum,maximum,par("pacingRate").doubleValue());
         }
@@ -395,7 +404,7 @@ class StereoRtcApp : public ApplicationBase, public UdpSocket::ICallback {
         if (gccEnabled && m.kind==RtcKind::Feedback && mediaSender) {
             packetRecord(false,name,dscp,"feedback",-1,bytes.size(),0);
             applyStep(transport->on_feedback({now()}, {bytes}));
-            gccJournal<<now()<<",applied,"<<name.substr(name.rfind('-')+1)<<','
+            if (gccJournal.is_open()) gccJournal<<now()<<",applied,"<<name.substr(name.rfind('-')+1)<<','
                       <<static_cast<int64_t>(transport->rateBps())<<",0\n";
             gccRate.record(transport->rateBps());
         } else if (m.kind == RtcKind::Nack && mediaSender) {

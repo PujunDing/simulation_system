@@ -1,0 +1,11 @@
+{
+  "profile": "vo_measured-adaptive_smooth-v1",
+  "opening_ceiling_mbps": 400,
+  "mark_score_at_least": 0.25,
+  "rebase_delay_floor": true,
+  "corroborate_drain": true,
+  "fec_lookup": {
+    "path": "configs/vobree/fec_lookup.csv",
+    "sha256": "3a031eba5405c449c61607c7b76f2b214cf3af2399115a64405e3f00211eaa94"
+  }
+}

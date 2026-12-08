@@ -43,6 +43,10 @@ class MeasurementTests(unittest.TestCase):
 
 
 class ArchiveTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        (ROOT / "build").mkdir(exist_ok=True)
+
     def test_receiver_wait_is_receiver_only_and_survives_replay(self):
         from runner.run import adjusted_scenario, cover_receiver_follow_up
         cloud = read_json(ROOT/"contracts/examples/scenario-vobree.json")
@@ -67,6 +71,45 @@ class ArchiveTests(unittest.TestCase):
         for scenario, mode, grace in [(video,"adaptive",0), (cloud,"adaptive",20), (cloud,"hold_to_deadline",51)]:
             with self.assertRaises(ValueError):
                 adjusted_scenario(scenario,None,mode,grace)
+
+    def test_t02_probe_mode_compiles_and_replays_without_changing_the_hard_limit(self):
+        from models.apps.vobree.run_vobree import compile_input
+        from runner.run import adjusted_scenario
+
+        cloud = read_json(ROOT / "contracts/examples/trace/scenario-vobree.json")
+        media = read_json(ROOT / cloud["media_manifest"]["path"])
+        cloud["endpoint_config"] = file_ref(ROOT / "configs/vobree/endpoint.json", ROOT)
+        legacy = adjusted_scenario(cloud, None, "adaptive_low", wait_cost_per_ms=0.00075)
+        legacy["receiver_wait"]["min_collection_ns"] = 120_000_000
+        probe = adjusted_scenario(legacy, None, "adaptive_probe")
+        self.assertEqual(probe["receiver_wait"],
+                         {"mode": "adaptive_probe", "extra_ns": 0, "cost_per_ms": 0.00075})
+        self.assertEqual({k: v for k, v in probe.items() if k != "receiver_wait"}, cloud)
+        self.assertEqual(adjusted_scenario(probe, None), probe)
+        self.assertEqual(adjusted_scenario(legacy, None), legacy)
+        with self.assertRaises(ValueError):
+            adjusted_scenario(probe, None, receive_grace_ms=1)
+        invalid_probe = {**probe, "receiver_wait": {**probe["receiver_wait"], "min_collection_ns": 0}}
+        with self.assertRaises(ValueError):
+            adjusted_scenario(invalid_probe, None)
+
+        with tempfile.TemporaryDirectory(dir=ROOT / "build") as folder:
+            out = Path(folder)
+            # The schema-only fixture counts two symbols. Native VoBREE uses 1,200-byte symbols.
+            media["frames"][0]["units"][0]["length_bytes"] = 2400
+            manifest = out / "media.json"
+            seal(manifest, media, "point-cloud")
+            for scenario in (legacy, probe, invalid_probe):
+                scenario["media_manifest"] = file_ref(manifest, ROOT)
+            compile_input(legacy, out)
+            old_packet_plan = (out/"vo-input.tsv").read_bytes()
+            compile_input(probe, out)
+            self.assertEqual((out/"vo-input.tsv").read_bytes(), old_packet_plan)
+            ini = (out/"vo.ini").read_text(encoding="utf8")
+            self.assertIn('*.receiver.app[0].waitMode = "adaptive_probe"\n', ini)
+            self.assertIn('*.receiver.app[0].waitCostPerMs = 0.00075\n', ini)
+            with self.assertRaisesRegex(ValueError, "receiver_wait"):
+                compile_input(invalid_probe, out)
 
     def test_relative_hash_reference_rejects_escape_and_changed_bytes(self):
         with tempfile.TemporaryDirectory(dir=ROOT/"build") as folder:

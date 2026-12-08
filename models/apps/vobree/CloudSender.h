@@ -24,7 +24,7 @@ class CloudSender final : public sim::IVoBreeSender {
     };
     FecPolicy policy;
     std::vector<QuotaTable> tables;
-    std::ostream& budgets;
+    std::ostream* budgets;
     const uint64_t seed;
     const double threshold;
     const uint8_t highDscp;
@@ -45,8 +45,8 @@ class CloudSender final : public sim::IVoBreeSender {
     }
 public:
     CloudSender(FecPolicy fec,std::vector<QuotaTable> frozenTables,std::ostream& budgetJournal,
-                uint64_t mediaSeed,double scoreFloor,uint8_t highCode,double initialMbps)
-        :policy(std::move(fec)),tables(std::move(frozenTables)),budgets(budgetJournal),
+                uint64_t mediaSeed,double scoreFloor,uint8_t highCode,double initialMbps, bool recordBudgets=true)
+        :policy(std::move(fec)),tables(std::move(frozenTables)),budgets(recordBudgets?&budgetJournal:nullptr),
          seed(mediaSeed),threshold(scoreFloor),highDscp(highCode),ceiling(initialMbps) {}
 
     double ceilingMbps() const {return ceiling;}
@@ -96,7 +96,7 @@ public:
             int g=indices[j];
             const auto& u=frame.units[g];
             int quota=quotas[g][ratio/5], groupK=u.source_symbols, groupBytes=u.source_bytes.bytes;
-            budgets<<fi<<','<<u.id.value<<','<<groupK<<','<<ratio<<','<<repairs<<','<<quota<<','<<reportId<<','<<age<<','<<ceiling<<'\n';
+            if(budgets)*budgets<<fi<<','<<u.id.value<<','<<groupK<<','<<ratio<<','<<repairs<<','<<quota<<','<<reportId<<','<<age<<','<<ceiling<<'\n';
             for(int s=0;s<groupK;++s)queue.push_back({fi,g,s,std::min(1200,groupBytes-1200*s),Kind::Source});
             for(int r=0;r<quota;++r)queue.push_back({fi,g,groupK+r,1200,Kind::Repair});
             if(j==n/2)queue.push_back({fi,-1,1,manifest,Kind::FrameDescription});
